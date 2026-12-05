@@ -1056,6 +1056,14 @@ export function AdminDashboard() {
                 Forgot password? Contact the Main Admin.
               </p>
             </form>
+
+            <div className="mt-4 pt-4 border-t border-[var(--border-hairline)]">
+              <PwaInstallButton
+                variant="sidebar"
+                brandName={`${settings.brandName || "KM TopUp"} Admin`}
+                buttonLabel="Install Admin App"
+              />
+            </div>
           </div>
         </main>
 
@@ -1335,7 +1343,13 @@ export function AdminDashboard() {
             </h1>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <PwaInstallButton
+              variant="compact"
+              brandName={`${settings.brandName || "KM TopUp"} Admin`}
+              buttonLabel="Install"
+              className="lg:hidden"
+            />
             {syncingNow ? (
               <span className="hidden sm:inline text-xs text-[var(--text-muted)]">
                 Saving...
@@ -1398,6 +1412,13 @@ export function AdminDashboard() {
           {/* ==================== 1. ORDERS ==================== */}
           {activeSection === "orders" && (
             <div className="space-y-6">
+              <PwaInstallButton
+                variant="banner"
+                brandName={`${settings.brandName || "KM TopUp"} Admin`}
+                buttonLabel="Install Admin App"
+                subtitle="Install the separate Admin Control web app on your phone or desktop for one-tap order management."
+              />
+
               <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
                 {[
                   {

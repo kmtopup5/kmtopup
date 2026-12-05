@@ -10,6 +10,7 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { BrandMark } from "@/components/BrandMark";
+import { PwaInstallButton } from "@/components/PwaInstallButton";
 import { useStore } from "@/components/StoreProvider";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatRelativeTime } from "@/lib/storage";
@@ -90,6 +91,10 @@ export function Navbar({ onSelectOrderTrack }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <PwaInstallButton
+            variant="compact"
+            brandName={settings.brandName}
+          />
           <div className="relative" ref={notifRef}>
             <button
               type="button"

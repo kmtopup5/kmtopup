@@ -16,10 +16,39 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
+// Capture beforeinstallprompt globally on first script load so buttons that mount
+// after async auth/hydration (like Admin Dashboard) never miss the browser event.
+let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
+const promptSubscribers = new Set<
+  (ev: BeforeInstallPromptEvent | null) => void
+>();
+let globalListenersAttached = false;
+
+function ensureGlobalPwaListeners() {
+  if (typeof window === "undefined" || globalListenersAttached) return;
+  globalListenersAttached = true;
+
+  window.addEventListener("beforeinstallprompt", (e: Event) => {
+    e.preventDefault();
+    globalDeferredPrompt = e as BeforeInstallPromptEvent;
+    promptSubscribers.forEach((fn) => fn(globalDeferredPrompt));
+  });
+
+  window.addEventListener("appinstalled", () => {
+    globalDeferredPrompt = null;
+    promptSubscribers.forEach((fn) => fn(null));
+  });
+}
+
+if (typeof window !== "undefined") {
+  ensureGlobalPwaListeners();
+}
+
 interface PwaInstallButtonProps {
   brandName?: string;
   variant?: "banner" | "compact" | "sidebar";
   buttonLabel?: string;
+  subtitle?: string;
   className?: string;
 }
 
@@ -27,17 +56,20 @@ export function PwaInstallButton({
   brandName = "KM TopUp",
   variant = "banner",
   buttonLabel,
+  subtitle,
   className = "",
 }: PwaInstallButtonProps) {
   const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
+    useState<BeforeInstallPromptEvent | null>(() => globalDeferredPrompt);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIos, setIsIos] = useState(false);
+  const [isInAppBrowser, setIsInAppBrowser] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [installing, setInstalling] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    ensureGlobalPwaListeners();
 
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
@@ -46,10 +78,19 @@ export function PwaInstallButton({
     const iosDevice =
       /iPad|iPhone|iPod/i.test(ua) ||
       (ua.includes("Mac") && "ontouchend" in document);
+    const inApp =
+      /FBAN|FBAV|Instagram|Musical_ly|BytedanceWebview|TikTok|Line\/|Snapchat|Messenger/i.test(
+        ua
+      );
 
     queueMicrotask(() => {
-      setIsInstalled(standalone);
+      // Never hide inside social in-app browsers even if they mimic standalone
+      setIsInstalled(standalone && !inApp);
       setIsIos(iosDevice);
+      setIsInAppBrowser(inApp);
+      if (globalDeferredPrompt) {
+        setDeferredPrompt(globalDeferredPrompt);
+      }
     });
 
     // Register service worker safely for Android/Chrome PWA installability
@@ -59,10 +100,10 @@ export function PwaInstallButton({
       });
     }
 
-    const onBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    const onPromptUpdate = (ev: BeforeInstallPromptEvent | null) => {
+      setDeferredPrompt(ev);
     };
+    promptSubscribers.add(onPromptUpdate);
 
     const onAppInstalled = () => {
       setIsInstalled(true);
@@ -73,10 +114,9 @@ export function PwaInstallButton({
       });
     };
 
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onAppInstalled);
     return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      promptSubscribers.delete(onPromptUpdate);
       window.removeEventListener("appinstalled", onAppInstalled);
     };
   }, [brandName]);
@@ -85,12 +125,14 @@ export function PwaInstallButton({
   if (isInstalled) return null;
 
   const handleInstallClick = async () => {
-    if (deferredPrompt) {
+    const promptEvent = deferredPrompt || globalDeferredPrompt;
+    if (promptEvent) {
       setInstalling(true);
       try {
-        await deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
         if (choice.outcome === "accepted") {
+          globalDeferredPrompt = null;
           setDeferredPrompt(null);
         }
       } catch {
@@ -101,7 +143,7 @@ export function PwaInstallButton({
       return;
     }
 
-    // iOS Safari or browsers without native prompt -> show step-by-step home screen guide
+    // iOS Safari, in-app browsers, or browsers without native prompt -> show step-by-step guide
     setGuideOpen(true);
   };
 
@@ -143,11 +185,11 @@ export function PwaInstallButton({
             </div>
             <div className="min-w-0">
               <p className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] truncate">
-                Install {brandName} App on your phone
+                Install {brandName} App
               </p>
               <p className="text-[11px] text-[var(--text-secondary)]">
-                Add our app icon to your Android or iPhone home screen for
-                one-tap top-ups.
+                {subtitle ||
+                  "Add our app icon to your Android, iPhone, or desktop home screen for one-tap access."}
               </p>
             </div>
           </div>
@@ -159,7 +201,7 @@ export function PwaInstallButton({
             className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 theme-control bg-[var(--accent)] px-4 text-xs font-semibold text-[#070a12] transition-opacity hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
           >
             <DownloadSimpleIcon size={15} weight="bold" />
-            {installing ? "Opening..." : "Install KM TopUp App"}
+            {installing ? "Opening..." : buttonLabel || `Install ${brandName} App`}
           </button>
         </div>
       )}
@@ -189,9 +231,11 @@ export function PwaInstallButton({
                     Install {brandName} App
                   </h3>
                   <p className="text-xs text-[var(--text-muted)]">
-                    {isIos
-                      ? "iPhone / iPad (Safari)"
-                      : "Android (Chrome) & iPhone (Safari)"}
+                    {isInAppBrowser
+                      ? "Open in Chrome or Safari to install"
+                      : isIos
+                        ? "iPhone / iPad (Safari)"
+                        : "Android (Chrome), Desktop & iPhone (Safari)"}
                   </p>
                 </div>
               </div>
@@ -205,6 +249,15 @@ export function PwaInstallButton({
                 <XIcon size={15} />
               </button>
             </div>
+
+            {isInAppBrowser && (
+              <div className="mt-3 rounded-lg border border-[#e5a93c]/35 bg-[#e5a93c]/10 px-3 py-2 text-xs text-[#e5a93c]">
+                You&apos;re using an in-app browser (Facebook/Instagram/TikTok).
+                Tap the menu (⋮ or •••) and choose{" "}
+                <strong className="font-semibold">Open in Chrome</strong> or{" "}
+                <strong className="font-semibold">Open in Safari</strong> first.
+              </div>
+            )}
 
             <div className="mt-4 space-y-2.5 text-xs text-[var(--text-secondary)]">
               {isIos ? (
