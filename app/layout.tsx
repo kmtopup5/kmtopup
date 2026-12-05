@@ -113,7 +113,7 @@ export const metadata: Metadata = {
       "Fast game currency, passes, memberships & digital subscriptions in NPR via Fonepay QR, eSewa & Khalti.",
     images: [
       {
-        url: "/api/cms/og",
+        url: "/api/cms/og?v=2",
         width: 1200,
         height: 630,
         alt: "KM TOPUP — Game Top-Up & Digital Currency Nepal",
@@ -125,7 +125,7 @@ export const metadata: Metadata = {
     title: "KM TOPUP — Game Top-Up & Digital Currency in Nepal (NPR)",
     description:
       "Direct Free Fire diamonds, memberships, PUBG UC, MLBB diamonds & subscriptions in NPR.",
-    images: ["/api/cms/og"],
+    images: ["/api/cms/og?v=2"],
   },
   appleWebApp: {
     capable: true,
