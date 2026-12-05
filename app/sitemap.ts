@@ -15,8 +15,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${origin}/`,
+      lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1,
+      images: [`${origin}/api/cms/og`, `${origin}/api/cms/icon?size=512`],
     },
   ];
 }
