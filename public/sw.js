@@ -1,7 +1,7 @@
 // KM TopUp PWA Service Worker
 // Enables Android & Desktop installation while keeping API, CMS, icons, orders, and admin fresh.
 
-const CACHE_NAME = "km-topup-shell-v3";
+const CACHE_NAME = "km-topup-shell-v4";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

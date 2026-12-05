@@ -416,7 +416,7 @@ export function AdminDashboard() {
           Boolean((window.navigator as { standalone?: boolean }).standalone);
         if (isStandalone) {
           // Keep the installed Admin PWA scoped to /ad-min/control and open storefront separately
-          window.open("/?pwa=store", "_blank", "noopener");
+          window.open("/store", "_blank", "noopener");
         } else {
           // Full document navigation guarantees the Storefront loads with /manifest.webmanifest
           window.location.assign("/");

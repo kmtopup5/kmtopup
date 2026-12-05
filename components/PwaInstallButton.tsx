@@ -83,6 +83,17 @@ export function PwaInstallButton({
         ua
       );
 
+    // If redirected from "/" to "/store?install=1" to enter the isolated Customer PWA scope,
+    // open the install confirmation dialog once (only on the primary banner instance).
+    const params = new URLSearchParams(window.location.search);
+    const autoOpenInstall =
+      variant === "banner" &&
+      params.get("install") === "1" &&
+      window.location.pathname.startsWith("/store");
+    if (autoOpenInstall) {
+      window.history.replaceState(window.history.state, "", "/store");
+    }
+
     queueMicrotask(() => {
       // Never hide inside social in-app browsers even if they mimic standalone
       setIsInstalled(standalone && !inApp);
@@ -90,6 +101,9 @@ export function PwaInstallButton({
       setIsInAppBrowser(inApp);
       if (globalDeferredPrompt) {
         setDeferredPrompt(globalDeferredPrompt);
+      }
+      if (autoOpenInstall && !standalone) {
+        setGuideOpen(true);
       }
     });
 
@@ -119,29 +133,45 @@ export function PwaInstallButton({
       promptSubscribers.delete(onPromptUpdate);
       window.removeEventListener("appinstalled", onAppInstalled);
     };
-  }, [brandName]);
+  }, [brandName, variant]);
 
   // Hide install button once opened as an installed standalone app
   if (isInstalled) return null;
 
-  const handleInstallClick = async () => {
+  const triggerNativePrompt = async (): Promise<boolean> => {
     const promptEvent = deferredPrompt || globalDeferredPrompt;
-    if (promptEvent) {
-      setInstalling(true);
-      try {
-        await promptEvent.prompt();
-        const choice = await promptEvent.userChoice;
-        if (choice.outcome === "accepted") {
-          globalDeferredPrompt = null;
-          setDeferredPrompt(null);
-        }
-      } catch {
-        setGuideOpen(true);
-      } finally {
-        setInstalling(false);
+    if (!promptEvent) return false;
+    setInstalling(true);
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice.outcome === "accepted") {
+        globalDeferredPrompt = null;
+        setDeferredPrompt(null);
+        setGuideOpen(false);
       }
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setInstalling(false);
+    }
+  };
+
+  const handleInstallClick = async () => {
+    // Customer PWA is strictly scoped to /store so Android NEVER hijacks /ad-min/control links.
+    // If clicked from "/", navigate into "/store?install=1" first so Chrome grants the /store scope prompt.
+    if (
+      typeof window !== "undefined" &&
+      !window.location.pathname.startsWith("/ad-min") &&
+      !window.location.pathname.startsWith("/store")
+    ) {
+      window.location.assign("/store?install=1");
       return;
     }
+
+    const prompted = await triggerNativePrompt();
+    if (prompted) return;
 
     // iOS Safari, in-app browsers, or browsers without native prompt -> show step-by-step guide
     setGuideOpen(true);
@@ -257,6 +287,18 @@ export function PwaInstallButton({
                 <strong className="font-semibold">Open in Chrome</strong> or{" "}
                 <strong className="font-semibold">Open in Safari</strong> first.
               </div>
+            )}
+
+            {deferredPrompt && (
+              <button
+                type="button"
+                disabled={installing}
+                onClick={() => void triggerNativePrompt()}
+                className="mt-4 w-full h-10 inline-flex items-center justify-center gap-2 theme-control bg-[var(--accent)] px-4 text-xs font-semibold text-[#070a12] hover:opacity-90 disabled:opacity-60"
+              >
+                <DownloadSimpleIcon size={15} weight="bold" />
+                {installing ? "Opening installer..." : `Install ${brandName} Now`}
+              </button>
             )}
 
             <div className="mt-4 space-y-2.5 text-xs text-[var(--text-secondary)]">

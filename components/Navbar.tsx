@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   BellIcon,
   CheckIcon,
@@ -20,6 +21,8 @@ interface NavbarProps {
 }
 
 export function Navbar({ onSelectOrderTrack }: NavbarProps) {
+  const pathname = usePathname();
+  const homeHref = pathname?.startsWith("/store") ? "/store" : "/";
   const {
     nowMs,
     settings,
@@ -54,7 +57,7 @@ export function Navbar({ onSelectOrderTrack }: NavbarProps) {
     <header className="sticky top-0 z-40 h-16 border-b border-[var(--border-hairline)] bg-[var(--bg-page)]/92 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
-          href="/"
+          href={homeHref}
           className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-lg"
         >
           <BrandMark
