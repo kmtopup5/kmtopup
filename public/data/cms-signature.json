@@ -1,0 +1,7 @@
+{
+  "signedBy": "test@test.com",
+  "role": "admin",
+  "signedAt": "2026-12-05T02:26:05.080Z",
+  "payloadHash": "434f0bff48143930690f16515f1c5dfdc17a0fc6383d362411c75c23bce42082",
+  "signature": "7c4eed5b79b0c8054addbe96e225d362bd0e8d2d8d99973edc896bbcb6f190a9"
+}
