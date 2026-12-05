@@ -31,5 +31,84 @@
     "homepageLayout": "topup-grid",
     "mobileAppMode": true
   },
-  "siteKillSwitch": false
+  "siteKillSwitch": false,
+  "storefrontLatestOrders": [
+    {
+      "id": "KMT-261205-9484",
+      "customerInitial": "M",
+      "packageName": "Weekly Membership",
+      "amountNpr": 195,
+      "timeLabel": "Completed"
+    },
+    {
+      "id": "KMT-261205-9190",
+      "customerInitial": "M",
+      "packageName": "Weekly Membership",
+      "amountNpr": 195,
+      "timeLabel": "Completed"
+    },
+    {
+      "id": "KMT-261205-6695",
+      "customerInitial": "T",
+      "packageName": "Weekly Membership",
+      "amountNpr": 195,
+      "timeLabel": "Completed"
+    },
+    {
+      "id": "sf-ord-1",
+      "customerInitial": "S",
+      "packageName": "310 Diamonds",
+      "amountNpr": 460,
+      "timeLabel": "5m ago"
+    },
+    {
+      "id": "sf-ord-2",
+      "customerInitial": "R",
+      "packageName": "Weekly Membership",
+      "amountNpr": 235,
+      "timeLabel": "14m ago"
+    },
+    {
+      "id": "sf-ord-3",
+      "customerInitial": "A",
+      "packageName": "660 UC",
+      "amountNpr": 1420,
+      "timeLabel": "28m ago"
+    },
+    {
+      "id": "sf-ord-4",
+      "customerInitial": "P",
+      "packageName": "172 Diamonds (MLBB)",
+      "amountNpr": 415,
+      "timeLabel": "42m ago"
+    },
+    {
+      "id": "sf-ord-5",
+      "customerInitial": "K",
+      "packageName": "Monthly Membership",
+      "amountNpr": 1090,
+      "timeLabel": "1h ago"
+    },
+    {
+      "id": "sf-ord-6",
+      "customerInitial": "N",
+      "packageName": "Level-Up Pass",
+      "amountNpr": 540,
+      "timeLabel": "1h ago"
+    },
+    {
+      "id": "sf-ord-7",
+      "customerInitial": "B",
+      "packageName": "100 Diamonds",
+      "amountNpr": 155,
+      "timeLabel": "2h ago"
+    },
+    {
+      "id": "sf-ord-8",
+      "customerInitial": "D",
+      "packageName": "Netflix 1 Month",
+      "amountNpr": 450,
+      "timeLabel": "3h ago"
+    }
+  ]
 }
