@@ -1,13 +1,13 @@
 [
   {
-    "id": "ff-100",
-    "name": " 115 💎 ",
-    "diamonds": 100,
+    "id": "prod-mx9id13p",
+    "name": "25💎",
+    "diamonds": 25,
     "category": "free-fire-diamonds",
-    "priceNpr": 99,
+    "priceNpr": 30,
     "deliveryTime": "5–10 mins",
     "inStock": true,
-    "image": "/images/products/115-mx8wzkdf.webp"
+    "image": "/images/products/25-mxaxrblr.webp"
   },
   {
     "id": "prod-mx9ia7i4",
@@ -17,17 +17,17 @@
     "priceNpr": 60,
     "deliveryTime": "5–10 mins",
     "inStock": true,
-    "image": "/images/products/50-mx9iehbo.webp"
+    "image": "/images/products/50-mxaxrblr.webp"
   },
   {
-    "id": "prod-mx9id13p",
-    "name": "25💎",
-    "diamonds": 25,
+    "id": "ff-100",
+    "name": " 115 💎 ",
+    "diamonds": 100,
     "category": "free-fire-diamonds",
-    "priceNpr": 30,
+    "priceNpr": 99,
     "deliveryTime": "5–10 mins",
     "inStock": true,
-    "image": "/images/products/25-mx9jkq5p.webp"
+    "image": "/images/products/115-mxaxrblr.webp"
   },
   {
     "id": "ff-310",
@@ -37,7 +37,7 @@
     "priceNpr": 210,
     "deliveryTime": "5–10 mins",
     "inStock": true,
-    "image": "/images/products/240-daimond-mx8wzkdf.webp"
+    "image": "/images/products/240-mxaxrblr.webp"
   },
   {
     "id": "ff-520",
@@ -47,7 +47,7 @@
     "priceNpr": 500,
     "deliveryTime": "5–10 mins",
     "inStock": true,
-    "image": "/images/products/610-diamonds-mx8xhizk.webp"
+    "image": "/images/products/610-mxaxrblr.webp"
   },
   {
     "id": "ff-1060",
@@ -57,7 +57,7 @@
     "priceNpr": 1000,
     "deliveryTime": "5–10 mins",
     "inStock": true,
-    "image": "/images/products/1240-diamonds-mx8xhizk.webp"
+    "image": "/images/products/1240-mxaxrblr.webp"
   },
   {
     "id": "pass-weekly",
