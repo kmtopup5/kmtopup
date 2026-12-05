@@ -42,6 +42,8 @@ import type {
   PromotionIcon,
   PromotionImagePosition,
   PromotionPreset,
+  PromotionTextFont,
+  PromotionTextSize,
   PromotionType,
 } from "@/lib/types";
 
@@ -83,6 +85,22 @@ const PRESET_OPTIONS: Array<{
   { value: "diamond-topup", label: "Diamond Top Up Pro" },
   { value: "level-up", label: "Level Up Pass Pro" },
   { value: "evo-pass", label: "EVO & VIP Pass Pro" },
+];
+
+const TEXT_SIZE_OPTIONS: Array<{ value: PromotionTextSize; label: string }> = [
+  { value: "sm", label: "Small" },
+  { value: "md", label: "Medium" },
+  { value: "lg", label: "Large" },
+  { value: "xl", label: "Extra Large" },
+];
+
+const TEXT_FONT_OPTIONS: Array<{ value: PromotionTextFont; label: string }> = [
+  { value: "default", label: "Store default" },
+  { value: "outfit", label: "Outfit (Bold display)" },
+  { value: "jakarta", label: "Plus Jakarta Sans" },
+  { value: "space", label: "Space Grotesk (Gaming)" },
+  { value: "mono", label: "Geist Mono (Tech)" },
+  { value: "serif", label: "Classic Serif" },
 ];
 
 const ICON_OPTIONS: Array<{ value: PromotionIcon; label: string }> = [
@@ -657,10 +675,10 @@ export function AdminPromotionsSection({
 
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs text-[var(--text-secondary)]">
-                  Short description
+                  Short description (press Enter for new lines)
                 </label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   value={editingDraft.description}
                   onChange={(e) =>
                     setEditingDraft({
@@ -668,9 +686,63 @@ export function AdminPromotionsSection({
                       description: e.target.value,
                     })
                   }
-                  placeholder="Short promotional copy displayed cleanly on the homepage."
-                  className="theme-control border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none resize-none"
+                  placeholder={"Short promotional copy displayed on the banner.\nPress Enter to add another line."}
+                  className="theme-control border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none resize-y"
                 />
+              </div>
+
+              {/* Typography controls: Text size & Font */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs text-[var(--text-secondary)]">
+                    Text size
+                  </label>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {TEXT_SIZE_OPTIONS.map((opt) => {
+                      const active = (editingDraft.textSize ?? "md") === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() =>
+                            setEditingDraft({
+                              ...editingDraft,
+                              textSize: opt.value,
+                            })
+                          }
+                          className={`h-9 theme-control border px-1.5 text-[11px] font-medium transition-colors ${
+                            active
+                              ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--text-primary)]"
+                              : "border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {opt.value.toUpperCase()}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs text-[var(--text-secondary)]">
+                    Font style
+                  </label>
+                  <select
+                    value={editingDraft.textFont ?? "default"}
+                    onChange={(e) =>
+                      setEditingDraft({
+                        ...editingDraft,
+                        textFont: e.target.value as PromotionTextFont,
+                      })
+                    }
+                    className="h-9 theme-control border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                  >
+                    {TEXT_FONT_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               {/* Image uploads for full-banner and half-banner */}

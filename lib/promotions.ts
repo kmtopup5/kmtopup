@@ -3,8 +3,140 @@ import type {
   ProductCategory,
   Promotion,
   PromotionEffectiveStatus,
+  PromotionTextFont,
+  PromotionTextSize,
   TopUpPackage,
 } from "./types";
+
+export function getPromotionFontFamily(
+  font?: PromotionTextFont
+): string | undefined {
+  switch (font) {
+    case "outfit":
+      return "var(--font-outfit), sans-serif";
+    case "jakarta":
+      return "var(--font-jakarta), sans-serif";
+    case "space":
+      return "var(--font-space), sans-serif";
+    case "mono":
+      return "var(--font-geist-mono), monospace";
+    case "serif":
+      return 'Georgia, "Times New Roman", serif';
+    default:
+      return undefined;
+  }
+}
+
+export function getPromotionTextClasses(
+  size: PromotionTextSize | undefined,
+  variant: "full" | "pro" | "half" | "simple",
+  compact = false
+): { title: string; description: string } {
+  const s = size ?? "md";
+  if (variant === "pro") {
+    if (s === "sm") {
+      return {
+        title: compact
+          ? "text-xl sm:text-2xl leading-[1.08]"
+          : "text-xl sm:text-3xl leading-[1.08]",
+        description: "text-xs leading-relaxed",
+      };
+    }
+    if (s === "lg") {
+      return {
+        title: compact
+          ? "text-2xl sm:text-4xl leading-[1.04]"
+          : "text-3xl sm:text-5xl leading-[1.04]",
+        description: "text-sm sm:text-base leading-relaxed",
+      };
+    }
+    if (s === "xl") {
+      return {
+        title: compact
+          ? "text-3xl sm:text-4xl leading-[1.02]"
+          : "text-4xl sm:text-[54px] leading-[1.02]",
+        description: "text-base sm:text-lg leading-relaxed",
+      };
+    }
+    return {
+      title: "text-2xl sm:text-4xl leading-[1.05]",
+      description: "text-xs sm:text-sm leading-relaxed",
+    };
+  }
+
+  if (variant === "full") {
+    if (s === "sm") {
+      return {
+        title: compact
+          ? "text-lg sm:text-xl leading-[1.15]"
+          : "text-xl sm:text-2xl leading-[1.15]",
+        description: "text-xs leading-relaxed",
+      };
+    }
+    if (s === "lg") {
+      return {
+        title: compact
+          ? "text-2xl sm:text-3xl leading-[1.08]"
+          : "text-3xl sm:text-4xl lg:text-[42px] leading-[1.08]",
+        description: "text-sm sm:text-base leading-relaxed",
+      };
+    }
+    if (s === "xl") {
+      return {
+        title: compact
+          ? "text-3xl sm:text-4xl leading-[1.04]"
+          : "text-3xl sm:text-5xl lg:text-[50px] leading-[1.04]",
+        description: "text-base sm:text-lg leading-relaxed",
+      };
+    }
+    return {
+      title: compact
+        ? "text-xl sm:text-2xl leading-[1.12]"
+        : "text-2xl sm:text-3xl lg:text-[34px] leading-[1.12]",
+      description: "text-sm leading-relaxed",
+    };
+  }
+
+  if (variant === "half") {
+    if (s === "sm") {
+      return {
+        title: "text-sm sm:text-base leading-snug",
+        description: "text-xs leading-relaxed",
+      };
+    }
+    if (s === "lg") {
+      return {
+        title: "text-lg sm:text-xl leading-snug",
+        description: "text-sm sm:text-base leading-relaxed",
+      };
+    }
+    if (s === "xl") {
+      return {
+        title: "text-xl sm:text-2xl leading-tight",
+        description: "text-sm sm:text-base leading-relaxed",
+      };
+    }
+    return {
+      title: "text-base sm:text-lg leading-snug",
+      description: "text-xs sm:text-sm leading-relaxed",
+    };
+  }
+
+  // simple
+  if (s === "sm") {
+    return { title: "text-xs", description: "text-xs" };
+  }
+  if (s === "lg") {
+    return { title: "text-sm sm:text-base", description: "text-sm" };
+  }
+  if (s === "xl") {
+    return {
+      title: "text-base sm:text-lg",
+      description: "text-sm sm:text-base",
+    };
+  }
+  return { title: "text-xs sm:text-sm", description: "text-xs sm:text-sm" };
+}
 
 const DEFAULT_FALLBACK_IMAGE = "/images/default.jpg";
 

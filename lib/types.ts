@@ -22,6 +22,14 @@ export type PromotionPreset =
   | "diamond-topup"
   | "level-up"
   | "evo-pass";
+export type PromotionTextSize = "sm" | "md" | "lg" | "xl";
+export type PromotionTextFont =
+  | "default"
+  | "outfit"
+  | "jakarta"
+  | "space"
+  | "mono"
+  | "serif";
 export type PromotionImagePosition =
   | "center"
   | "top"
@@ -51,6 +59,8 @@ export interface Promotion {
   targetCategory?: string;
   title: string;
   description: string;
+  textSize?: PromotionTextSize;
+  textFont?: PromotionTextFont;
   desktopImage?: string;
   mobileImage?: string;
   imagePosition?: PromotionImagePosition;

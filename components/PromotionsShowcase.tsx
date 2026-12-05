@@ -14,7 +14,11 @@ import {
   ProPresetBannerSlide,
 } from "@/components/PromoBannerCarousel";
 import { resolveCmsMediaUrl } from "@/lib/githubCms";
-import { getActivePromotions } from "@/lib/promotions";
+import {
+  getActivePromotions,
+  getPromotionFontFamily,
+  getPromotionTextClasses,
+} from "@/lib/promotions";
 import type {
   Promotion,
   PromotionIcon,
@@ -114,6 +118,8 @@ export function FullWidthPromoBanner({
   const posClass = objectPosClass(promo.imagePosition);
   const external = isExternalUrl(promo.ctaUrl);
   const hasCta = Boolean(promo.ctaLabel?.trim() && promo.ctaUrl?.trim());
+  const fontFamily = getPromotionFontFamily(promo.textFont);
+  const textScale = getPromotionTextClasses(promo.textSize, "full", compact);
 
   return (
     <div
@@ -175,6 +181,7 @@ export function FullWidthPromoBanner({
         className={`relative z-10 w-full ${
           compact ? "p-5" : "p-6 sm:p-8 lg:p-10"
         } flex flex-col sm:flex-row sm:items-end justify-between gap-5`}
+        style={fontFamily ? { fontFamily } : undefined}
       >
         <div className="max-w-xl">
           {promo.badgeLabel?.trim() && (
@@ -184,16 +191,14 @@ export function FullWidthPromoBanner({
             </span>
           )}
           <h2
-            className={`mt-2.5 font-medium tracking-[-0.02em] text-[var(--text-primary)] ${
-              compact
-                ? "text-xl sm:text-2xl"
-                : "text-2xl sm:text-3xl lg:text-[34px] leading-[1.12]"
-            }`}
+            className={`mt-2.5 font-medium tracking-[-0.02em] text-[var(--text-primary)] whitespace-pre-line ${textScale.title}`}
           >
             {promo.title || "Untitled promotion"}
           </h2>
           {promo.description?.trim() && (
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)] max-w-lg">
+            <p
+              className={`mt-2 text-[var(--text-secondary)] max-w-lg whitespace-pre-line ${textScale.description}`}
+            >
               {promo.description}
             </p>
           )}
@@ -228,6 +233,8 @@ export function HalfWidthPromoBanner({
   const posClass = objectPosClass(promo.imagePosition);
   const external = isExternalUrl(promo.ctaUrl);
   const hasCta = Boolean(promo.ctaLabel?.trim() && promo.ctaUrl?.trim());
+  const fontFamily = getPromotionFontFamily(promo.textFont);
+  const textScale = getPromotionTextClasses(promo.textSize, "half", compact);
 
   return (
     <div
@@ -255,6 +262,7 @@ export function HalfWidthPromoBanner({
         className={`relative z-10 flex flex-1 flex-col justify-between gap-4 ${
           compact ? "p-4" : "p-5 sm:p-6"
         }`}
+        style={fontFamily ? { fontFamily } : undefined}
       >
         <div className="max-w-md">
           {promo.badgeLabel?.trim() && (
@@ -263,11 +271,15 @@ export function HalfWidthPromoBanner({
               {promo.badgeLabel}
             </span>
           )}
-          <h3 className="mt-2 text-base sm:text-lg font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+          <h3
+            className={`mt-2 font-medium tracking-[-0.015em] text-[var(--text-primary)] whitespace-pre-line ${textScale.title}`}
+          >
             {promo.title || "Untitled banner"}
           </h3>
           {promo.description?.trim() && (
-            <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p
+              className={`mt-1 text-[var(--text-secondary)] whitespace-pre-line ${textScale.description}`}
+            >
               {promo.description}
             </p>
           )}
@@ -304,10 +316,13 @@ export function SimplePromotionsStrip({
         const external = isExternalUrl(promo.ctaUrl);
         const hasCta = Boolean(promo.ctaLabel?.trim() && promo.ctaUrl?.trim());
         const showIcon = promo.icon && promo.icon !== "none";
+        const fontFamily = getPromotionFontFamily(promo.textFont);
+        const textScale = getPromotionTextClasses(promo.textSize, "simple");
 
         return (
           <div
             key={promo.id}
+            style={fontFamily ? { fontFamily } : undefined}
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 text-xs sm:text-sm"
           >
             <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -321,11 +336,15 @@ export function SimplePromotionsStrip({
                   {promo.badgeLabel}
                 </span>
               )}
-              <span className="font-medium text-[var(--text-primary)]">
+              <span
+                className={`font-medium text-[var(--text-primary)] whitespace-pre-line ${textScale.title}`}
+              >
                 {promo.title}
               </span>
               {promo.description?.trim() && (
-                <span className="text-[var(--text-secondary)]">
+                <span
+                  className={`text-[var(--text-secondary)] whitespace-pre-line ${textScale.description}`}
+                >
                   {promo.description}
                 </span>
               )}

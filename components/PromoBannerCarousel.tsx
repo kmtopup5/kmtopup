@@ -12,6 +12,10 @@ import {
   StarIcon,
 } from "@phosphor-icons/react";
 import { resolveCmsMediaUrl } from "@/lib/githubCms";
+import {
+  getPromotionFontFamily,
+  getPromotionTextClasses,
+} from "@/lib/promotions";
 import type { Promotion } from "@/lib/types";
 
 interface ProPresetBannerSlideProps {
@@ -47,6 +51,9 @@ export function ProPresetBannerSlide({
   const heightCls = compact
     ? "min-h-[195px] sm:min-h-[220px]"
     : "min-h-[225px] sm:min-h-[268px]";
+  const fontFamily = getPromotionFontFamily(promo.textFont);
+  const textScale = getPromotionTextClasses(promo.textSize, "pro", compact);
+  const fontStyle = fontFamily ? { fontFamily } : undefined;
 
   const customBg = promo.desktopImage ? resolveCmsMediaUrl(promo.desktopImage) : "";
   const hasCta = Boolean(promo.ctaLabel?.trim() && promo.ctaUrl?.trim());
@@ -108,19 +115,19 @@ export function ProPresetBannerSlide({
         }}
       >
         {renderCustomBg()}
-        <div className="relative z-10 md:col-span-7 space-y-2.5">
+        <div className="relative z-10 md:col-span-7 space-y-2.5" style={fontStyle}>
           {promo.badgeLabel?.trim() && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f59e0b] px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#090d1a]">
               <FireIcon size={12} weight="fill" />
               {promo.badgeLabel}
             </span>
           )}
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.05] text-white">
+          <h2 className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}>
             {top}
             {accent && <span className="block text-[#f59e0b]">{accent}</span>}
           </h2>
           {promo.description?.trim() && (
-            <p className="text-xs sm:text-sm text-white/80">
+            <p className={`${textScale.description} text-white/80 whitespace-pre-line`}>
               {promo.description}
             </p>
           )}
@@ -174,19 +181,19 @@ export function ProPresetBannerSlide({
         }}
       >
         {renderCustomBg()}
-        <div className="relative z-10 md:col-span-5 space-y-2.5">
+        <div className="relative z-10 md:col-span-5 space-y-2.5" style={fontStyle}>
           {promo.badgeLabel?.trim() && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#facc15] px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#090d1a]">
               <StarIcon size={12} weight="fill" />
               {promo.badgeLabel}
             </span>
           )}
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.05] text-white">
+          <h2 className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}>
             {top}
             {accent && <span className="block text-[#facc15]">{accent}</span>}
           </h2>
           {promo.description?.trim() && (
-            <p className="text-xs sm:text-sm text-white/80">
+            <p className={`${textScale.description} text-white/80 whitespace-pre-line`}>
               {promo.description}
             </p>
           )}
@@ -261,19 +268,19 @@ export function ProPresetBannerSlide({
         }}
       >
         {renderCustomBg()}
-        <div className="relative z-10 md:col-span-6 space-y-2.5">
+        <div className="relative z-10 md:col-span-6 space-y-2.5" style={fontStyle}>
           {promo.badgeLabel?.trim() && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10b981] px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#041811]">
               <LightningIcon size={12} weight="fill" />
               {promo.badgeLabel}
             </span>
           )}
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.05] text-white">
+          <h2 className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}>
             {top}
             {accent && <span className="block text-[#10b981]">{accent}</span>}
           </h2>
           {promo.description?.trim() && (
-            <p className="text-xs sm:text-sm text-white/80">
+            <p className={`${textScale.description} text-white/80 whitespace-pre-line`}>
               {promo.description}
             </p>
           )}
@@ -328,19 +335,19 @@ export function ProPresetBannerSlide({
       }}
     >
       {renderCustomBg()}
-      <div className="relative z-10 md:col-span-6 space-y-2.5">
+      <div className="relative z-10 md:col-span-6 space-y-2.5" style={fontStyle}>
         {promo.badgeLabel?.trim() && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4f6ef7] px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-white">
             <DiamondIcon size={12} weight="fill" />
             {promo.badgeLabel}
           </span>
         )}
-        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.05] text-white">
+        <h2 className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}>
           {top}
           {accent && <span className="block text-[#f59e0b]">{accent}</span>}
         </h2>
         {promo.description?.trim() && (
-          <p className="text-xs sm:text-sm text-white/80">
+          <p className={`${textScale.description} text-white/80 whitespace-pre-line`}>
             {promo.description}
           </p>
         )}
