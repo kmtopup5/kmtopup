@@ -83,32 +83,11 @@
       "timeLabel": "42m ago"
     },
     {
-      "id": "sf-ord-5",
-      "customerInitial": "K",
-      "packageName": "Monthly Membership",
-      "amountNpr": 1090,
-      "timeLabel": "1h ago"
-    },
-    {
       "id": "sf-ord-6",
       "customerInitial": "N",
       "packageName": "Level-Up Pass",
       "amountNpr": 540,
       "timeLabel": "1h ago"
-    },
-    {
-      "id": "sf-ord-7",
-      "customerInitial": "B",
-      "packageName": "100 Diamonds",
-      "amountNpr": 155,
-      "timeLabel": "2h ago"
-    },
-    {
-      "id": "sf-ord-8",
-      "customerInitial": "D",
-      "packageName": "Netflix 1 Month",
-      "amountNpr": 450,
-      "timeLabel": "3h ago"
     }
   ]
 }
