@@ -14,7 +14,8 @@
   {
     "id": "pubg-uc",
     "name": "PUBG Mobile UC",
-    "formPreset": "pubg"
+    "formPreset": "pubg",
+    "image": "/images/categories/pubg-mobile-uc-mxazc28w-2.webp"
   },
   {
     "id": "subscriptions",
