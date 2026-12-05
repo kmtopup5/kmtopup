@@ -28,7 +28,7 @@
     "font": "outfit",
     "radius": "balanced",
     "density": "comfortable",
-    "homepageLayout": "topup-grid",
+    "homepageLayout": "classic",
     "mobileAppMode": true
   },
   "siteKillSwitch": false

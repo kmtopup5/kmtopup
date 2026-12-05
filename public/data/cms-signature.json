@@ -1,7 +1,7 @@
 {
-  "signedBy": "admin@kmtopupnepal.com",
-  "role": "admin",
-  "signedAt": "2026-12-05T05:23:41.323Z",
-  "payloadHash": "30722bd632d5fb3de25e30cec8f5899a9b5db90ebfdbd7790fc2207c82efb58d",
-  "signature": "c23b7e41e58d45a4dc3a51f9ffede9bcbb6ef335e6d5e9fec9823b1db4da0046"
+  "signedBy": "kmtopup5@gmail.com",
+  "role": "owner",
+  "signedAt": "2026-12-05T05:38:18.861Z",
+  "payloadHash": "32f64e100fba2cf9d65d28147c63b0fb462802ef0d5a554cc329cfb1e49c0809",
+  "signature": "961ac5784994b322f5fd6c998ba022a6e5077a97d2a673472a02f974da486a6e"
 }
