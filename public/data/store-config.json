@@ -20,7 +20,7 @@
   "tiktokUrl": "",
   "youtubeUrl": "https://youtube.com",
   "supportHours": "7:00 AM – 11:00 PM NPT",
-  "orderGmail": "58a0ed74d2c04505bd10c8e49ca386b1",
+  "orderGmail": "kmtopup5@gmail.com",
   "optionalEmails": "magarkamal123123@gmail.com",
   "theme": {
     "mode": "navy",
@@ -31,63 +31,5 @@
     "homepageLayout": "topup-grid",
     "mobileAppMode": true
   },
-  "siteKillSwitch": false,
-  "storefrontLatestOrders": [
-    {
-      "id": "sf-ord-1",
-      "customerInitial": "S",
-      "packageName": "310 Diamonds",
-      "amountNpr": 454,
-      "timeLabel": "5m ago"
-    },
-    {
-      "id": "sf-ord-2",
-      "customerInitial": "R",
-      "packageName": "Weekly Membership",
-      "amountNpr": 235,
-      "timeLabel": "14m ago"
-    },
-    {
-      "id": "sf-ord-3",
-      "customerInitial": "A",
-      "packageName": "660 UC",
-      "amountNpr": 1420,
-      "timeLabel": "28m ago"
-    },
-    {
-      "id": "sf-ord-4",
-      "customerInitial": "P",
-      "packageName": "172 Diamonds (MLBB)",
-      "amountNpr": 415,
-      "timeLabel": "42m ago"
-    },
-    {
-      "id": "sf-ord-5",
-      "customerInitial": "K",
-      "packageName": "Monthly Membership",
-      "amountNpr": 1090,
-      "timeLabel": "1h ago"
-    },
-    {
-      "id": "sf-ord-6",
-      "customerInitial": "N",
-      "packageName": "Level-Up Pass",
-      "amountNpr": 540,
-      "timeLabel": "1h ago"
-    },
-    {
-      "id": "sf-ord-7",
-      "customerInitial": "B",
-      "packageName": "100 Diamonds",
-      "amountNpr": 155,
-      "timeLabel": "2h ago"
-    },
-    {
-      "id": "sf-ord-8",
-      "customerInitial": "D",
-      "packageName": "Netflix 1 Month",
-      "amountNpr": 450,
-      "timeLabel": "3h ago"
-    }
-  ]
+  "siteKillSwitch": false
 }
