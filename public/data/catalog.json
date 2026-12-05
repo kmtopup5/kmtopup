@@ -114,7 +114,7 @@
     "name": "180 UC",
     "diamonds": 1,
     "category": "pubg-uc",
-    "priceNpr": 660,
+    "priceNpr": 500,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/180-uc-mxayhq5h.webp"
@@ -124,7 +124,7 @@
     "name": "325 UC",
     "diamonds": 325,
     "category": "pubg-uc",
-    "priceNpr": 760,
+    "priceNpr": 770,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/325-uc-mx9im7tp.webp"
@@ -344,7 +344,7 @@
     "name": "660 UC",
     "diamonds": 660,
     "category": "pubg-uc",
-    "priceNpr": 1420,
+    "priceNpr": 1500,
     "deliveryTime": "5–15 mins",
     "inStock": true,
     "image": "/images/products/660-uc-mx9im7tp.webp"
