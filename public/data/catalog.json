@@ -94,40 +94,40 @@
     "name": "60 UC",
     "diamonds": 60,
     "category": "pubg-uc",
-    "priceNpr": 145,
+    "priceNpr": 150,
     "deliveryTime": "5–10 mins",
     "inStock": true,
-    "image": "/images/products/60-uc-mx9k1gzx.webp"
+    "image": "/images/products/60-uc-mxayhq5h.webp"
+  },
+  {
+    "id": "prod-mxay3i6n",
+    "name": "120 UC",
+    "diamonds": 1,
+    "category": "pubg-uc",
+    "priceNpr": 300,
+    "deliveryTime": "5–10 mins",
+    "inStock": true,
+    "image": "/images/products/120-uc-mxayhq5h.webp"
+  },
+  {
+    "id": "prod-mxay3t14",
+    "name": "180 UC",
+    "diamonds": 1,
+    "category": "pubg-uc",
+    "priceNpr": 660,
+    "deliveryTime": "5–10 mins",
+    "inStock": true,
+    "image": "/images/products/180-uc-mxayhq5h.webp"
   },
   {
     "id": "pubg-325",
     "name": "325 UC",
     "diamonds": 325,
     "category": "pubg-uc",
-    "priceNpr": 720,
+    "priceNpr": 760,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/325-uc-mx9im7tp.webp"
-  },
-  {
-    "id": "pubg-660",
-    "name": "660 UC",
-    "diamonds": 660,
-    "category": "pubg-uc",
-    "priceNpr": 1420,
-    "deliveryTime": "5–15 mins",
-    "inStock": true,
-    "image": "/images/products/660-uc-mx9im7tp.webp"
-  },
-  {
-    "id": "pubg-1800",
-    "name": "1800 UC",
-    "diamonds": 1800,
-    "category": "pubg-uc",
-    "priceNpr": 3550,
-    "deliveryTime": "5–15 mins",
-    "inStock": true,
-    "image": "/images/products/1800-uc-mx9im7tp.webp"
   },
   {
     "id": "mlbb-86",
@@ -338,5 +338,35 @@
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/2000-bdt-mx9k0iis.webp"
+  },
+  {
+    "id": "pubg-660",
+    "name": "660 UC",
+    "diamonds": 660,
+    "category": "pubg-uc",
+    "priceNpr": 1420,
+    "deliveryTime": "5–15 mins",
+    "inStock": true,
+    "image": "/images/products/660-uc-mx9im7tp.webp"
+  },
+  {
+    "id": "pubg-1800",
+    "name": "1800 UC",
+    "diamonds": 1800,
+    "category": "pubg-uc",
+    "priceNpr": 3800,
+    "deliveryTime": "5–15 mins",
+    "inStock": true,
+    "image": "/images/products/1800-uc-mx9im7tp.webp"
+  },
+  {
+    "id": "prod-mxay49u3",
+    "name": "3850 UC ",
+    "diamonds": 1,
+    "category": "pubg-uc",
+    "priceNpr": 7700,
+    "deliveryTime": "5–10 mins",
+    "inStock": true,
+    "image": "/images/products/3850-uc-mxayhq5h.webp"
   }
 ]
