@@ -17,6 +17,11 @@ export interface ProductCategory {
 }
 
 export type PromotionType = "full-banner" | "half-banner" | "simple";
+export type PromotionPreset =
+  | "membership"
+  | "diamond-topup"
+  | "level-up"
+  | "evo-pass";
 export type PromotionImagePosition =
   | "center"
   | "top"
@@ -42,6 +47,8 @@ export type PromotionEffectiveStatus =
 export interface Promotion {
   id: string;
   type: PromotionType;
+  preset?: PromotionPreset;
+  targetCategory?: string;
   title: string;
   description: string;
   desktopImage?: string;

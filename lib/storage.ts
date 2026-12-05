@@ -5,6 +5,7 @@ import {
   DEFAULT_THEME,
   LEGACY_DUMMY_ORDER_IDS,
 } from "./catalog";
+import { DEFAULT_PROMOTIONS } from "./promotions";
 import type {
   CustomerNotification,
   GmailDeliveryStatus,
@@ -120,7 +121,7 @@ export function savePackages(
 export function getPromotions(): Promotion[] {
   const stored = readLocalJson<Promotion[] | null>(KEYS.promotions, null);
   if (!Array.isArray(stored)) {
-    return [];
+    return DEFAULT_PROMOTIONS;
   }
   return stored;
 }

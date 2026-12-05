@@ -9,6 +9,82 @@ import type {
 const DEFAULT_FALLBACK_IMAGE = "/images/default.jpg";
 
 /**
+ * Default full-width Pro Banners seeded as real, individually manageable promotions
+ * so admins can activate, deactivate, edit, reorder, or delete each banner cleanly.
+ */
+export const DEFAULT_PROMOTIONS: Promotion[] = [
+  {
+    id: "pro-membership-nepal",
+    type: "full-banner",
+    preset: "membership",
+    targetCategory: "passes-memberships",
+    title: "Membership Nepal",
+    badgeLabel: "Weekly & Monthly",
+    description: "Claim daily diamonds directly to your UID in NPR.",
+    icon: "sparkle",
+    ctaLabel: "",
+    ctaUrl: "#products",
+    displayOrder: 1,
+    status: "published",
+    enabled: true,
+    createdAt: "2026-12-03T00:00:00.000Z",
+    updatedAt: "2026-12-03T00:00:00.000Z",
+  },
+  {
+    id: "pro-diamond-topup",
+    type: "full-banner",
+    preset: "diamond-topup",
+    targetCategory: "free-fire-diamonds",
+    title: "Diamond Top Up",
+    badgeLabel: "Fast Delivery · Nepal",
+    description: "Best NPR rates · 100 – 5,600 Diamonds · Player UID only",
+    icon: "fire",
+    ctaLabel: "",
+    ctaUrl: "#products",
+    displayOrder: 2,
+    status: "published",
+    enabled: true,
+    createdAt: "2026-12-03T00:00:00.000Z",
+    updatedAt: "2026-12-03T00:00:00.000Z",
+  },
+  {
+    id: "pro-level-up-pass",
+    type: "full-banner",
+    preset: "level-up",
+    targetCategory: "passes-memberships",
+    title: "Level Up Pass",
+    badgeLabel: "Level Up Pass",
+    description: "Unlock milestone diamonds as your account levels up.",
+    icon: "gift",
+    ctaLabel: "",
+    ctaUrl: "#products",
+    displayOrder: 3,
+    status: "published",
+    enabled: true,
+    createdAt: "2026-12-03T00:00:00.000Z",
+    updatedAt: "2026-12-03T00:00:00.000Z",
+  },
+  {
+    id: "pro-evo-vip-pass",
+    type: "full-banner",
+    preset: "evo-pass",
+    targetCategory: "passes-memberships",
+    title: "EVO & VIP Access Pass",
+    badgeLabel: "Passes & VIP Access",
+    description:
+      "Weekly, Monthly, and special game passes delivered fast in Nepal.",
+    icon: "lightning",
+    ctaLabel: "",
+    ctaUrl: "#products",
+    displayOrder: 4,
+    status: "published",
+    enabled: true,
+    createdAt: "2026-12-03T00:00:00.000Z",
+    updatedAt: "2026-12-03T00:00:00.000Z",
+  },
+];
+
+/**
  * Picks the best cover artwork for a game/category card:
  * 1. Explicit category cover image uploaded in Admin
  * 2. First product in that category with a custom (non-default) image
@@ -187,6 +263,7 @@ export function getPromotionEffectiveStatus(
 }
 
 export interface ActivePromotionsGroup {
+  fullBanners: Promotion[];
   fullBanner: Promotion | null;
   halfBanners: Promotion[];
   simplePromotions: Promotion[];
@@ -205,13 +282,14 @@ export function getActivePromotions(
       return b.updatedAt.localeCompare(a.updatedAt);
     });
 
-  const fullBanner = active.find((p) => p.type === "full-banner") || null;
+  const fullBanners = active.filter((p) => p.type === "full-banner");
+  const fullBanner = fullBanners[0] || null;
   const halfBanners = active
     .filter((p) => p.type === "half-banner")
     .slice(0, 2);
   const simplePromotions = active.filter((p) => p.type === "simple");
 
-  return { fullBanner, halfBanners, simplePromotions };
+  return { fullBanners, fullBanner, halfBanners, simplePromotions };
 }
 
 export interface PromotionStats {

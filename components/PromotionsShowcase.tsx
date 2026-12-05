@@ -9,7 +9,10 @@ import {
   SparkleIcon,
   TagIcon,
 } from "@phosphor-icons/react";
-import { PromoBannerCarousel } from "@/components/PromoBannerCarousel";
+import {
+  PromoBannerCarousel,
+  ProPresetBannerSlide,
+} from "@/components/PromoBannerCarousel";
 import { resolveCmsMediaUrl } from "@/lib/githubCms";
 import { getActivePromotions } from "@/lib/promotions";
 import type {
@@ -68,11 +71,40 @@ export function FullWidthPromoBanner({
   promo,
   previewViewport,
   compact = false,
+  brandName = "KM TOPUP",
+  borderless = false,
 }: {
   promo: Promotion;
   previewViewport?: "desktop" | "mobile";
   compact?: boolean;
+  brandName?: string;
+  borderless?: boolean;
 }) {
+  if (promo.preset) {
+    return (
+      <div
+        className={`relative overflow-hidden bg-[#0b1020] ${
+          borderless ? "" : "theme-card border border-[var(--border-strong)]"
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+        />
+        <ProPresetBannerSlide
+          promo={promo}
+          brandName={brandName}
+          compact={compact}
+        />
+      </div>
+    );
+  }
+
   const desktopSrc = promo.desktopImage
     ? resolveCmsMediaUrl(promo.desktopImage)
     : "";
@@ -85,7 +117,9 @@ export function FullWidthPromoBanner({
 
   return (
     <div
-      className={`relative overflow-hidden theme-card border border-[var(--border-strong)] bg-[var(--bg-card)] ${
+      className={`relative overflow-hidden bg-[var(--bg-card)] ${
+        borderless ? "" : "theme-card border border-[var(--border-strong)]"
+      } ${
         compact ? "min-h-[180px]" : "min-h-[210px] sm:min-h-[248px]"
       } flex items-center`}
     >
@@ -331,19 +365,15 @@ export function PromotionsShowcase({
   compact = false,
   className = "",
   brandName = "KM TOPUP",
-  showPlaceholderBanner = true,
   onSelectCategory,
 }: PromotionsShowcaseProps) {
-  const { fullBanner, halfBanners, simplePromotions } = getActivePromotions(
+  const { fullBanners, halfBanners, simplePromotions } = getActivePromotions(
     promotions,
     nowMs
   );
 
-  const shouldRenderPlaceholder = !fullBanner && showPlaceholderBanner;
-
   const hasAny =
-    Boolean(fullBanner) ||
-    shouldRenderPlaceholder ||
+    fullBanners.length > 0 ||
     halfBanners.length > 0 ||
     simplePromotions.length > 0;
 
@@ -352,17 +382,22 @@ export function PromotionsShowcase({
   return (
     <section aria-label="Promotions" className={className}>
       <div className={compact ? "space-y-3" : "space-y-4"}>
-        {/* 1. Custom Full-width banner OR Nepal Placeholder Carousel */}
-        {fullBanner ? (
-          <FullWidthPromoBanner promo={fullBanner} compact={compact} />
-        ) : (
-          shouldRenderPlaceholder && (
-            <PromoBannerCarousel
-              brandName={brandName}
-              compact={compact}
-              onSelectCategory={onSelectCategory}
-            />
-          )
+        {/* 1. Active Full-width Promotion Banners (single banner or rotating carousel) */}
+        {fullBanners.length > 0 && (
+          <PromoBannerCarousel
+            banners={fullBanners}
+            brandName={brandName}
+            compact={compact}
+            onSelectCategory={onSelectCategory}
+            renderCustomSlide={(promo) => (
+              <FullWidthPromoBanner
+                promo={promo}
+                compact={compact}
+                brandName={brandName}
+                borderless
+              />
+            )}
+          />
         )}
 
         {/* 2. Two half-width banners side-by-side on desktop (auto-adapts if only 1) */}

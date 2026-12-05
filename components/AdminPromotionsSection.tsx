@@ -29,6 +29,7 @@ import {
 } from "@/components/PromotionsShowcase";
 import { convertImageToWebP, resolveCmsMediaUrl } from "@/lib/githubCms";
 import {
+  DEFAULT_PROMOTIONS,
   formatScheduleLabel,
   getActivePromotions,
   getPromotionEffectiveStatus,
@@ -40,6 +41,7 @@ import type {
   PromotionEffectiveStatus,
   PromotionIcon,
   PromotionImagePosition,
+  PromotionPreset,
   PromotionType,
 } from "@/lib/types";
 
@@ -71,6 +73,17 @@ const TYPE_LABELS: Record<PromotionType, string> = {
   "half-banner": "Half-width banner",
   simple: "Simple promotion",
 };
+
+const PRESET_OPTIONS: Array<{
+  value: PromotionPreset | "custom";
+  label: string;
+}> = [
+  { value: "custom", label: "Custom image" },
+  { value: "membership", label: "Membership Pro" },
+  { value: "diamond-topup", label: "Diamond Top Up Pro" },
+  { value: "level-up", label: "Level Up Pass Pro" },
+  { value: "evo-pass", label: "EVO & VIP Pass Pro" },
+];
 
 const ICON_OPTIONS: Array<{ value: PromotionIcon; label: string }> = [
   { value: "none", label: "None" },
@@ -166,7 +179,10 @@ export function AdminPromotionsSection({
 
   const startCreate = (type: PromotionType = "full-banner") => {
     const draft = createEmptyDraft(type);
-    if (type === "half-banner") {
+    if (type === "full-banner") {
+      draft.displayOrder =
+        promotions.filter((p) => p.type === "full-banner").length + 1;
+    } else if (type === "half-banner") {
       const slot1Taken = promotions.some(
         (p) =>
           p.type === "half-banner" &&
@@ -243,6 +259,8 @@ export function AdminPromotionsSection({
     const nowIso = new Date().toISOString();
     const cleaned: Promotion = {
       ...editingDraft,
+      preset:
+        editingDraft.type === "full-banner" ? editingDraft.preset : undefined,
       title: editingDraft.title.trim(),
       description: editingDraft.description.trim(),
       badgeLabel: editingDraft.badgeLabel?.trim() || "",
@@ -381,36 +399,32 @@ export function AdminPromotionsSection({
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[var(--text-primary)]">
-                    Full-width banner
+                    Full-width banners
                   </span>
                   <span
                     className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
-                      liveSlots.fullBanner
+                      liveSlots.fullBanners.length > 0
                         ? "border-[#4cc38a]/35 bg-[#4cc38a]/12 text-[#4cc38a]"
-                        : "border-[#e5a93c]/35 bg-[#e5a93c]/12 text-[#e5a93c]"
+                        : "border-[var(--border-strong)] bg-[var(--bg-raised)] text-[var(--text-muted)]"
                     }`}
                   >
-                    {liveSlots.fullBanner ? "Custom live" : "Placeholder live"}
+                    {liveSlots.fullBanners.length > 0
+                      ? `${liveSlots.fullBanners.length} live`
+                      : "None active"}
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-[var(--text-secondary)] truncate">
-                  {liveSlots.fullBanner
-                    ? liveSlots.fullBanner.title
-                    : "4-slide Nepal Membership & Top-Up Carousel"}
+                  {liveSlots.fullBanners.length > 0
+                    ? liveSlots.fullBanners.map((b) => b.title).join(" · ")
+                    : "Hidden on homepage until you activate one"}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() =>
-                  liveSlots.fullBanner
-                    ? startEdit(liveSlots.fullBanner)
-                    : startCreate("full-banner")
-                }
+                onClick={() => startCreate("full-banner")}
                 className="h-8 theme-control border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
               >
-                {liveSlots.fullBanner
-                  ? "Edit active full-width"
-                  : "Replace with custom full-width"}
+                + Add full-width banner
               </button>
             </div>
 
@@ -483,14 +497,27 @@ export function AdminPromotionsSection({
             </div>
           </div>
 
-          {/* Live Preview of the Active Placeholder Carousel when no custom Full-width banner exists */}
-          {!liveSlots.fullBanner && (
+          {/* Live Preview of Active Full-width Promotion Banners */}
+          {liveSlots.fullBanners.length > 0 && (
             <div className="space-y-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#e5a93c]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#e5a93c]" />
-                Placeholder · Full-width banner
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#4cc38a]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#4cc38a]" />
+                Live homepage preview ({liveSlots.fullBanners.length}{" "}
+                {liveSlots.fullBanners.length === 1 ? "banner" : "banners"})
               </span>
-              <PromoBannerCarousel brandName={brandName} compact />
+              <PromoBannerCarousel
+                banners={liveSlots.fullBanners}
+                brandName={brandName}
+                compact
+                renderCustomSlide={(promo) => (
+                  <FullWidthPromoBanner
+                    promo={promo}
+                    brandName={brandName}
+                    compact
+                    borderless
+                  />
+                )}
+              />
             </div>
           )}
         </div>
@@ -558,6 +585,41 @@ export function AdminPromotionsSection({
                   ))}
                 </div>
               </div>
+
+              {/* Pro Banner style selector (Full-width only) */}
+              {editingDraft.type === "full-banner" && (
+                <div>
+                  <label className="block text-xs text-[var(--text-secondary)] mb-1.5">
+                    Banner style
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PRESET_OPTIONS.map((opt) => {
+                      const activePreset = editingDraft.preset ?? "custom";
+                      const isSelected = activePreset === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() =>
+                            setEditingDraft({
+                              ...editingDraft,
+                              preset:
+                                opt.value === "custom" ? undefined : opt.value,
+                            })
+                          }
+                          className={`h-8 theme-control border px-2.5 text-xs font-medium transition-colors ${
+                            isSelected
+                              ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--text-primary)]"
+                              : "border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2 flex flex-col gap-1.5">
@@ -719,6 +781,41 @@ export function AdminPromotionsSection({
               )}
 
               {/* Image positioning + Icon + Slot / Order */}
+              {/* Pro Banner style selector (Full-width only) */}
+              {editingDraft.type === "full-banner" && (
+                <div>
+                  <label className="block text-xs text-[var(--text-secondary)] mb-1.5">
+                    Banner style
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PRESET_OPTIONS.map((opt) => {
+                      const activePreset = editingDraft.preset ?? "custom";
+                      const isSelected = activePreset === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() =>
+                            setEditingDraft({
+                              ...editingDraft,
+                              preset:
+                                opt.value === "custom" ? undefined : opt.value,
+                            })
+                          }
+                          className={`h-8 theme-control border px-2.5 text-xs font-medium transition-colors ${
+                            isSelected
+                              ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--text-primary)]"
+                              : "border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {editingDraft.type !== "simple" && (
                   <div className="flex flex-col gap-1.5">
@@ -955,6 +1052,7 @@ export function AdminPromotionsSection({
                       promo={editingDraft}
                       previewViewport={previewViewport}
                       compact={previewViewport === "mobile"}
+                      brandName={brandName}
                     />
                   </div>
                 )}
@@ -1052,6 +1150,18 @@ export function AdminPromotionsSection({
                 >
                   + Simple promotion
                 </button>
+                {promotions.length === 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void onUpdatePromotions(DEFAULT_PROMOTIONS, true);
+                      toast.success("Restored 4 Pro Banners");
+                    }}
+                    className="h-9 theme-control border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-3.5 text-xs font-medium text-[var(--accent-ink)]"
+                  >
+                    Restore 4 Pro Banners
+                  </button>
+                )}
               </div>
             </div>
           ) : (
@@ -1103,6 +1213,11 @@ export function AdminPromotionsSection({
                               ? ` · Slot ${promo.displayOrder === 2 ? 2 : 1}`
                               : ` · #${promo.displayOrder}`}
                           </span>
+                          {promo.preset && (
+                            <span className="rounded border border-[#f59e0b]/35 bg-[#f59e0b]/12 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#f59e0b]">
+                              Pro banner
+                            </span>
+                          )}
                         </div>
                         {promo.description && (
                           <p className="mt-1 text-xs text-[var(--text-secondary)] line-clamp-1">
@@ -1147,7 +1262,7 @@ export function AdminPromotionsSection({
                         ) : (
                           <>
                             <EyeIcon size={13} />
-                            Publish
+                            Activate
                           </>
                         )}
                       </button>
