@@ -181,7 +181,7 @@
   },
   {
     "id": "sub-netflix-1m",
-    "name": "Netflix 1 Month",
+    "name": "Netflix 1 Month Share account ",
     "diamonds": 0,
     "category": "subscriptions",
     "priceNpr": 450,
@@ -191,7 +191,7 @@
   },
   {
     "id": "sub-spotify-1m",
-    "name": "Spotify Premium 1M",
+    "name": "Spotify Premium 2 Month",
     "diamonds": 0,
     "category": "subscriptions",
     "priceNpr": 350,
@@ -221,10 +221,10 @@
   },
   {
     "id": "sub-gemini-1m",
-    "name": "Gemini AI Pro 1M",
+    "name": "Gemini AI Pro 18 Month",
     "diamonds": 0,
     "category": "subscriptions",
-    "priceNpr": 990,
+    "priceNpr": 350,
     "deliveryTime": "10–20 mins",
     "inStock": true,
     "image": "/images/products/gemini-ai-pro-1m-mx9iwavc.webp"
