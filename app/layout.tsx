@@ -87,6 +87,9 @@ export const metadata: Metadata = {
     "eSewa Khalti Top Up",
   ],
   applicationName: "KM TopUp",
+  verification: {
+    google: "vkYjwpWOLL9Km-KSh4TgHMD85w9qazzGOvXLI770hIU",
+  },
   alternates: {
     canonical: "/",
   },
