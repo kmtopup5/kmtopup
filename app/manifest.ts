@@ -2,18 +2,21 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    id: "/",
+    id: "/?pwa=store",
     name: "KM TopUp — Game Currency & Subscriptions Nepal",
     short_name: "KM TopUp",
     description:
       "Direct Free Fire diamonds, passes, PUBG UC, Mobile Legends diamonds, and digital subscriptions in Nepal (NPR) with Fonepay QR verification.",
-    start_url: "/",
+    start_url: "/?pwa=store",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
     background_color: "#0c1220",
     theme_color: "#0c1220",
     categories: ["games", "shopping", "entertainment"],
+    launch_handler: {
+      client_mode: "navigate-existing",
+    },
     icons: [
       {
         src: "/api/cms/icon?size=192",

@@ -19,16 +19,19 @@ export async function GET() {
     brandName.length <= 10 ? `${brandName} Admin` : "KM Admin";
 
   const manifest = {
-    id: "/ad-min/control",
+    id: "/ad-min/control?pwa=admin",
     name: `${brandName} — Admin Control`,
     short_name: shortBrand,
     description: `Admin control app for managing ${brandName} orders, products, promotions, and settings.`,
-    start_url: "/ad-min/control",
+    start_url: "/ad-min/control?pwa=admin",
     scope: "/ad-min/",
     display: "standalone",
     orientation: "portrait",
     background_color: "#0b0f1c",
     theme_color: "#0b0f1c",
+    launch_handler: {
+      client_mode: "focus-existing",
+    },
     icons: [
       {
         src: "/api/cms/icon?size=192",

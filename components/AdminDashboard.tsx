@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "@heroui/react";
 import {
   CircleCheckFill,
@@ -163,8 +162,6 @@ export function AdminDashboard() {
     importBackup,
   } = useStore();
 
-  const router = useRouter();
-
   // Pending navigation target when blocking due to unsaved changes
   type PendingNavAction =
     | { type: "section"; section: AdminSection }
@@ -274,25 +271,6 @@ export function AdminDashboard() {
       setLoadingTeam(false);
     }
   }, [refreshSession]);
-
-  // Ensure this route advertises the dedicated Admin PWA manifest even after client-side navigation
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const existing = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
-    const prevHref = existing?.getAttribute("href") || "/manifest.webmanifest";
-    if (existing) {
-      existing.href = "/api/cms/admin-manifest";
-    } else {
-      const el = document.createElement("link");
-      el.rel = "manifest";
-      el.href = "/api/cms/admin-manifest";
-      document.head.appendChild(el);
-    }
-    return () => {
-      const cur = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
-      if (cur) cur.href = prevHref;
-    };
-  }, []);
 
   // Periodically verify the active admin session and pull fresh customer orders
   // so password changes kick other devices and new orders appear live.
@@ -432,7 +410,18 @@ export function AdminDashboard() {
         void fetchTeam();
       }
     } else if (action.type === "store") {
-      router.push("/");
+      if (typeof window !== "undefined") {
+        const isStandalone =
+          window.matchMedia("(display-mode: standalone)").matches ||
+          Boolean((window.navigator as { standalone?: boolean }).standalone);
+        if (isStandalone) {
+          // Keep the installed Admin PWA scoped to /ad-min/control and open storefront separately
+          window.open("/?pwa=store", "_blank", "noopener");
+        } else {
+          // Full document navigation guarantees the Storefront loads with /manifest.webmanifest
+          window.location.assign("/");
+        }
+      }
     } else if (action.type === "logout") {
       void logoutAdmin();
     }

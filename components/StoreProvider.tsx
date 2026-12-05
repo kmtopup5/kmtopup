@@ -9,6 +9,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import { Toast, toast } from "@heroui/react";
 import {
   DEFAULT_CATEGORIES,
@@ -130,6 +131,8 @@ interface StoreContextValue {
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isAdminRoute = Boolean(pathname?.startsWith("/ad-min"));
   const [hydrated, setHydrated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const [nowMs, setNowMs] = useState<number | null>(null);
@@ -201,6 +204,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       FONT_VAR_MAP[theme.font] || FONT_VAR_MAP.geist
     );
   }, [settings.theme]);
+
+  // Strictly keep the active Web App Manifest matched to the current route so
+  // visiting Admin never leaves the Admin manifest attached to the Customer Storefront.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const expectedHref = isAdminRoute
+      ? "/api/cms/admin-manifest"
+      : "/manifest.webmanifest";
+    document
+      .querySelectorAll<HTMLLinkElement>('link[rel="manifest"]')
+      .forEach((node) => node.remove());
+    const el = document.createElement("link");
+    el.rel = "manifest";
+    el.href = expectedHref;
+    document.head.appendChild(el);
+  }, [isAdminRoute]);
 
   // Dynamically sync browser tab favicon & Apple touch icon whenever Admin changes the logo
   useEffect(() => {
@@ -356,13 +375,31 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [refreshOrders]);
 
+  // Isolate Admin session & Admin orders strictly to /ad-min/* routes
+  useEffect(() => {
+    let active = true;
+    const syncRouteSession = async () => {
+      if (isAdminRoute) {
+        await refreshSession();
+      } else if (active) {
+        sessionUserRef.current = null;
+        setSessionUser(null);
+        setCmsStatus(null);
+        setAuthChecked(true);
+      }
+    };
+    void syncRouteSession();
+    return () => {
+      active = false;
+    };
+  }, [isAdminRoute, refreshSession]);
+
   // Initial hydration: read live GitHub/local CMS JSON via /api/cms/data
   useEffect(() => {
     let active = true;
 
     const hydrateStore = async () => {
       syncFromStorage();
-      await refreshSession();
 
       if (!hasPendingRemoteSync()) {
         try {
@@ -457,7 +494,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener(STORE_SYNC_EVENT, onCustomSync);
       window.removeEventListener("storage", onStorageSync);
     };
-  }, [syncFromStorage, refreshSession]);
+  }, [syncFromStorage]);
 
   const placeOrder = useCallback(
     (input: CreateOrderInput) => {
