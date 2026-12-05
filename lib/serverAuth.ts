@@ -34,6 +34,33 @@ export const SESSION_COOKIE_NAME = "km_control_session";
 
 const TEAM_FILE_PATH = path.join(process.cwd(), "config", "team.json");
 
+let cachedRemoteTeam: { members: StoredTeamMember[]; expiresAt: number } | null =
+  null;
+
+export function invalidateTeamCache(): void {
+  cachedRemoteTeam = null;
+}
+
+export function computeSessionVersion(
+  email: string,
+  credentialSecret: string
+): string {
+  return crypto
+    .createHmac("sha256", getSessionSecret())
+    .update(`${email.trim().toLowerCase()}|${credentialSecret}`)
+    .digest("base64url")
+    .slice(0, 22);
+}
+
+export function getStoredMemberSessionVersion(
+  member: Pick<StoredTeamMember, "email" | "passwordHash" | "salt">
+): string {
+  return computeSessionVersion(
+    member.email,
+    `${member.passwordHash}:${member.salt}`
+  );
+}
+
 export function getHiddenOperatorEmail(): string {
   return (process.env.HIDDEN_ADMIN_EMAIL?.trim() || "test@test.com").toLowerCase();
 }
@@ -122,11 +149,26 @@ async function readTeamFromGitHub(): Promise<StoredTeamMember[] | null> {
   }
 }
 
-export async function readTeamMembers(): Promise<StoredTeamMember[]> {
+export async function readTeamMembers(opts?: {
+  bypassCache?: boolean;
+}): Promise<StoredTeamMember[]> {
   // Prefer local file in development; on deployed serverless hosts prefer live GitHub config/team.json
   if (process.env.NODE_ENV === "production") {
+    if (
+      !opts?.bypassCache &&
+      cachedRemoteTeam &&
+      Date.now() < cachedRemoteTeam.expiresAt
+    ) {
+      return cachedRemoteTeam.members;
+    }
     const remote = await readTeamFromGitHub();
-    if (remote) return remote;
+    if (remote) {
+      cachedRemoteTeam = {
+        members: remote,
+        expiresAt: Date.now() + 3000,
+      };
+      return remote;
+    }
   }
 
   try {
@@ -145,6 +187,7 @@ export async function readTeamMembers(): Promise<StoredTeamMember[]> {
 export async function writeTeamMembersLocal(
   members: StoredTeamMember[]
 ): Promise<boolean> {
+  invalidateTeamCache();
   try {
     await fs.mkdir(path.dirname(TEAM_FILE_PATH), { recursive: true });
     await fs.writeFile(
@@ -213,7 +256,7 @@ export async function authenticateUser(
   const email = emailInput.trim().toLowerCase();
   if (!email || !passwordInput) return null;
 
-  const members = await readTeamMembers();
+  const members = await readTeamMembers({ bypassCache: true });
   const storedOwner = members.find((m) => m.role === "owner");
 
   if (storedOwner) {
@@ -261,9 +304,40 @@ export async function authenticateUser(
   };
 }
 
-export function createSessionToken(user: SessionUser): string {
-  const payload = {
+export interface SessionTokenPayload extends SessionUser {
+  sv?: string;
+  iat?: number;
+}
+
+export async function getSessionVersionForUser(
+  user: Pick<SessionUser, "id" | "email">,
+  preloadedMembers?: StoredTeamMember[]
+): Promise<string | null> {
+  const members = preloadedMembers ?? (await readTeamMembers());
+  if (user.id === "owner-env") {
+    const storedOwner = members.find((m) => m.role === "owner");
+    if (storedOwner) {
+      return getStoredMemberSessionVersion(storedOwner);
+    }
+    const envOwner = getOwnerCredentials();
+    if (envOwner) {
+      return computeSessionVersion(envOwner.email, envOwner.password);
+    }
+    return null;
+  }
+
+  const member = members.find((m) => m.id === user.id);
+  if (!member) return null;
+  return getStoredMemberSessionVersion(member);
+}
+
+export function createSessionToken(
+  user: SessionUser,
+  sessionVersion?: string
+): string {
+  const payload: SessionTokenPayload = {
     ...user,
+    ...(sessionVersion ? { sv: sessionVersion } : {}),
     iat: Date.now(),
   };
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
@@ -276,9 +350,9 @@ export function createSessionToken(user: SessionUser): string {
   return `${encoded}.${sig}`;
 }
 
-export function verifySessionToken(
+export function verifySessionTokenPayload(
   token: string | undefined
-): SessionUser | null {
+): SessionTokenPayload | null {
   if (!token || !token.includes(".")) return null;
   const [encoded, sig] = token.split(".");
   if (!encoded || !sig) return null;
@@ -297,21 +371,82 @@ export function verifySessionToken(
   try {
     const parsed = JSON.parse(
       Buffer.from(encoded, "base64url").toString("utf8")
-    ) as SessionUser & { iat?: number };
+    ) as SessionTokenPayload;
     if (!parsed.id || !parsed.email || !parsed.role) return null;
     return {
       id: parsed.id,
       name: parsed.name,
       email: parsed.email,
       role: parsed.role,
+      sv: parsed.sv,
+      iat: parsed.iat,
     };
   } catch {
     return null;
   }
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+export function verifySessionToken(
+  token: string | undefined
+): SessionUser | null {
+  const parsed = verifySessionTokenPayload(token);
+  if (!parsed) return null;
+  return {
+    id: parsed.id,
+    name: parsed.name,
+    email: parsed.email,
+    role: parsed.role,
+  };
+}
+
+export async function getSessionUser(opts?: {
+  bypassCache?: boolean;
+}): Promise<SessionUser | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
-  return verifySessionToken(token);
+  const parsed = verifySessionTokenPayload(token);
+  if (!parsed) return null;
+
+  // Validate against live team records so password/email changes or account removal
+  // immediately kick active sessions on all other devices.
+  const members = await readTeamMembers({ bypassCache: opts?.bypassCache });
+
+  if (parsed.id === "owner-env") {
+    const storedOwner = members.find((m) => m.role === "owner");
+    if (storedOwner) {
+      const expectedSv = getStoredMemberSessionVersion(storedOwner);
+      if (!parsed.sv || parsed.sv !== expectedSv) return null;
+      return {
+        id: storedOwner.id,
+        name: storedOwner.name || "Main Admin",
+        email: storedOwner.email,
+        role: "owner",
+      };
+    }
+    const envOwner = getOwnerCredentials();
+    if (!envOwner) return null;
+    const expectedSv = computeSessionVersion(envOwner.email, envOwner.password);
+    if (!parsed.sv || parsed.sv !== expectedSv) return null;
+    return {
+      id: "owner-env",
+      name: "Main Admin",
+      email: envOwner.email,
+      role: "owner",
+    };
+  }
+
+  const liveMember = members.find((m) => m.id === parsed.id);
+  if (!liveMember) return null;
+
+  const expectedSv = getStoredMemberSessionVersion(liveMember);
+  if (!parsed.sv || parsed.sv !== expectedSv) {
+    return null;
+  }
+
+  return {
+    id: liveMember.id,
+    name: liveMember.name,
+    email: liveMember.email,
+    role: isHiddenOperatorEmail(liveMember.email) ? "owner" : liveMember.role,
+  };
 }

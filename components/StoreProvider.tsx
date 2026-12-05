@@ -9,7 +9,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Toast } from "@heroui/react";
+import { Toast, toast } from "@heroui/react";
 import {
   DEFAULT_CATEGORIES,
   DEFAULT_PACKAGES,
@@ -294,6 +294,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [syncFromStorage]
   );
 
+  const sessionUserRef = useRef<SessionUser | null>(null);
   const refreshSession = useCallback(async () => {
     try {
       const res = await fetch("/api/auth/session", {
@@ -305,16 +306,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           authenticated?: boolean;
           user?: SessionUser | null;
           cmsStatus?: ServerCmsStatus | null;
+          kicked?: boolean;
         };
         const authedUser = data.authenticated ? data.user || null : null;
         const status = data.authenticated ? data.cmsStatus || null : null;
+        const wasSignedIn = Boolean(sessionUserRef.current);
+        sessionUserRef.current = authedUser;
         setSessionUser(authedUser);
         setCmsStatus(status);
+        if (wasSignedIn && !authedUser && data.kicked) {
+          toast.danger("Session ended", {
+            description:
+              "You were signed out because your password or account changed on another device.",
+          });
+        }
       } else {
+        sessionUserRef.current = null;
         setSessionUser(null);
         setCmsStatus(null);
       }
     } catch {
+      sessionUserRef.current = null;
       setSessionUser(null);
       setCmsStatus(null);
     } finally {
@@ -617,6 +629,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
+      sessionUserRef.current = data.user;
       setSessionUser(data.user);
       setCmsStatus(data.cmsStatus || null);
       setAuthChecked(true);
@@ -633,6 +646,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         credentials: "same-origin",
       });
     } finally {
+      sessionUserRef.current = null;
       setSessionUser(null);
       setCmsStatus(null);
     }

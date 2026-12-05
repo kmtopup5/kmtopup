@@ -3,7 +3,10 @@ import {
   createSessionToken,
   getOwnerCredentials,
   getSessionUser,
+  getSessionVersionForUser,
+  getStoredMemberSessionVersion,
   hashPassword,
+  invalidateTeamCache,
   isHiddenOperatorEmail,
   listSafeTeamMembers,
   readTeamMembers,
@@ -49,6 +52,7 @@ async function persistTeam(
     };
   }
 
+  invalidateTeamCache();
   return { ok: true, syncedToGitHub };
 }
 
@@ -105,7 +109,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const existing = await readTeamMembers();
+    const existing = await readTeamMembers({ bypassCache: true });
     const storedOwner = existing.find((m) => m.role === "owner");
     const envOwner = getOwnerCredentials();
     const hasMainAdmin = Boolean(storedOwner || envOwner);
@@ -182,7 +186,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const user = await getSessionUser();
+  const user = await getSessionUser({ bypassCache: true });
   if (!user) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
@@ -199,7 +203,7 @@ export async function PATCH(request: Request) {
       targetId?: string;
     };
 
-    const existing = await readTeamMembers();
+    const existing = await readTeamMembers({ bypassCache: true });
 
     // ==================== 1. SELF-SERVICE UPDATE (ANY LOGGED-IN USER) ====================
     if (body.action === "update-self") {
@@ -374,25 +378,29 @@ export async function PATCH(request: Request) {
       }
 
       const members = await listSafeTeamMembers();
+      const nextSessionVersion = await getSessionVersionForUser(
+        updatedSession,
+        updatedList
+      );
       const response = NextResponse.json({
         members,
         user: updatedSession,
         syncedToGitHub: saved.syncedToGitHub,
         message: nextPassword
-          ? "Your email and password have been updated."
+          ? "Your email and password have been updated. Other devices have been signed out."
           : "Your account details have been updated.",
       });
 
-      // Immediately refresh the signed session cookie so the user stays logged in
+      // Immediately refresh the signed session cookie on this device while kicking
+      // any other devices still holding the previous session version.
       response.cookies.set(
         SESSION_COOKIE_NAME,
-        createSessionToken(updatedSession),
+        createSessionToken(updatedSession, nextSessionVersion || undefined),
         {
           httpOnly: true,
           sameSite: "lax",
           secure: process.env.NODE_ENV === "production",
           path: "/",
-          maxAge: 60 * 60 * 24 * 7,
         }
       );
 
@@ -567,13 +575,15 @@ export async function PATCH(request: Request) {
         };
         response.cookies.set(
           SESSION_COOKIE_NAME,
-          createSessionToken(updatedSession),
+          createSessionToken(
+            updatedSession,
+            getStoredMemberSessionVersion(promoted)
+          ),
           {
             httpOnly: true,
             sameSite: "lax",
             secure: process.env.NODE_ENV === "production",
             path: "/",
-            maxAge: 60 * 60 * 24 * 7,
           }
         );
       }
@@ -616,14 +626,27 @@ export async function DELETE(request: Request) {
         { status: 400 }
       );
     }
-    if (id === user.id) {
+    const existing = await readTeamMembers({ bypassCache: true });
+    const owner =
+      existing.find((m) => m.role === "owner") || getOwnerCredentials();
+
+    const isSelfRemoval = id === user.id;
+    if (isSelfRemoval && id !== "default-admin") {
       return NextResponse.json(
         { error: "You cannot remove your own currently signed-in account." },
         { status: 400 }
       );
     }
+    if (isSelfRemoval && id === "default-admin" && !owner) {
+      return NextResponse.json(
+        {
+          error:
+            "Set a Main Admin account first before removing Default Admin.",
+        },
+        { status: 400 }
+      );
+    }
 
-    const existing = await readTeamMembers();
     const target = existing.find((m) => m.id === id);
     if (!target || target.role === "owner" || isHiddenOperatorEmail(target.email)) {
       return NextResponse.json(
@@ -642,8 +665,6 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const owner =
-      existing.find((m) => m.role === "owner") || getOwnerCredentials();
     const remainingAdmins = existing.filter(
       (m) =>
         m.id !== id &&
@@ -670,10 +691,18 @@ export async function DELETE(request: Request) {
     }
 
     const members = await listSafeTeamMembers();
-    return NextResponse.json({
+    const response = NextResponse.json({
       members,
+      loggedOut: isSelfRemoval,
       syncedToGitHub: saved.syncedToGitHub,
+      message: isSelfRemoval
+        ? "Default Admin removed. Sign in with your Main Admin account."
+        : undefined,
     });
+    if (isSelfRemoval) {
+      response.cookies.delete(SESSION_COOKIE_NAME);
+    }
+    return response;
   } catch (err) {
     return NextResponse.json(
       {

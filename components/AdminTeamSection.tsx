@@ -249,6 +249,8 @@ export function AdminTeamSection({
       });
       const data = (await res.json().catch(() => null)) as {
         members?: SafeTeamMember[];
+        loggedOut?: boolean;
+        message?: string;
         error?: string;
       } | null;
       if (!res.ok) {
@@ -258,6 +260,14 @@ export function AdminTeamSection({
         return;
       }
       onMembersChange(data?.members || []);
+      if (data?.loggedOut) {
+        toast.info(
+          data.message ||
+            "Default Admin removed. Sign in with your Main Admin account."
+        );
+        await onSessionUpdated();
+        return;
+      }
       toast.info(`Removed ${member.name}`);
     } catch {
       toast.danger("Network error removing account.");
@@ -317,7 +327,10 @@ export function AdminTeamSection({
   };
 
   const canRemoveMember = (member: SafeTeamMember) => {
-    if (member.role === "owner" || member.id === sessionUser.id) return false;
+    if (member.role === "owner") return false;
+    if (member.id === sessionUser.id) {
+      return member.id === "default-admin" && hasMainAdmin;
+    }
     if (isMainAdmin) return true;
     if (sessionUser.role === "admin") {
       return member.role === "staff" || member.id === "default-admin";
@@ -651,7 +664,9 @@ export function AdminTeamSection({
                           className="inline-flex h-8 items-center gap-1 theme-control border border-[var(--border-hairline)] px-2.5 text-xs text-[var(--text-muted)] hover:border-[#e5484d]/40 hover:text-[#e5484d]"
                         >
                           <TrashIcon size={13} />
-                          Remove
+                          {member.id === "default-admin" && isSelf
+                            ? "Remove & sign out"
+                            : "Remove"}
                         </button>
                       )}
                     </div>

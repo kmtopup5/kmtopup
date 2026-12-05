@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   authenticateUser,
   createSessionToken,
+  getSessionVersionForUser,
   SESSION_COOKIE_NAME,
 } from "@/lib/serverAuth";
 import { getServerCmsStatus } from "@/lib/serverGithub";
@@ -21,7 +22,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const token = createSessionToken(user);
+    const sessionVersion = await getSessionVersionForUser(user);
+    const token = createSessionToken(user, sessionVersion || undefined);
     const response = NextResponse.json({
       authenticated: true,
       user,

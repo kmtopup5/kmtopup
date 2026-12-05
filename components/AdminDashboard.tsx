@@ -259,6 +259,10 @@ export function AdminDashboard() {
         credentials: "same-origin",
         cache: "no-store",
       });
+      if (res.status === 401) {
+        await refreshSession();
+        return;
+      }
       if (res.ok) {
         const data = (await res.json()) as { members?: SafeTeamMember[] };
         setTeamMembers(data.members || []);
@@ -266,7 +270,29 @@ export function AdminDashboard() {
     } finally {
       setLoadingTeam(false);
     }
-  }, []);
+  }, [refreshSession]);
+
+  // Periodically verify the active admin session so password/email changes or
+  // account removal on another device immediately sign out this browser too.
+  useEffect(() => {
+    if (!sessionUser) return;
+
+    const checkSession = () => {
+      if (document.visibilityState === "visible") {
+        void refreshSession();
+      }
+    };
+
+    const intervalId = window.setInterval(checkSession, 20000);
+    window.addEventListener("focus", checkSession);
+    document.addEventListener("visibilitychange", checkSession);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", checkSession);
+      document.removeEventListener("visibilitychange", checkSession);
+    };
+  }, [sessionUser, refreshSession]);
 
   const promoStats = useMemo(
     () => getPromotionStats(promotions, nowMs),
@@ -2065,22 +2091,141 @@ export function AdminDashboard() {
 
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs text-[var(--text-secondary)]">
-                    Order email
+                    Order email or FormSubmit link
                   </label>
-                  <input
-                    type="text"
-                    value={draftSettings.orderGmail}
-                    onChange={(e) =>
-                      setDraftSettings({
-                        ...draftSettings,
-                        orderGmail: e.target.value,
-                      })
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={draftSettings.orderGmail}
+                      onChange={(e) =>
+                        setDraftSettings({
+                          ...draftSettings,
+                          orderGmail: e.target.value,
+                        })
+                      }
+                      placeholder="owner@gmail.com or https://formsubmit.co/..."
+                      className="h-10 flex-1 theme-control border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const cleanTarget = draftSettings.orderGmail
+                          .trim()
+                          .replace(/^https?:\/\/formsubmit\.co\/(ajax\/)?/i, "")
+                          .replace(/^\/+|\/+$/g, "");
+                        const validTarget =
+                          cleanTarget.includes("@") ||
+                          /^[a-f0-9]{16,64}$/i.test(cleanTarget);
+                        if (!validTarget) {
+                          showNotice(
+                            "Enter a valid Gmail address or FormSubmit link/ID first.",
+                            "warning"
+                          );
+                          return;
+                        }
+                        updateSettings(draftSettings);
+                        const form = document.createElement("form");
+                        form.method = "POST";
+                        form.action = `https://formsubmit.co/${encodeURIComponent(
+                          cleanTarget
+                        )}`;
+                        form.target = "_blank";
+                        form.style.display = "none";
+
+                        const fields: Record<string, string> = {
+                          _subject: `${
+                            draftSettings.brandName || "KM TOPUP"
+                          } — Order Email Activation`,
+                          _template: "table",
+                          _captcha: "false",
+                          Store: draftSettings.brandName || "KM TOPUP",
+                          "Order Email": cleanTarget,
+                          Site:
+                            typeof window !== "undefined"
+                              ? window.location.origin
+                              : "",
+                          Message:
+                            "Order receipt email connection check from KM TOPUP Admin Panel.",
+                        };
+
+                        const ccList = (draftSettings.optionalEmails || "")
+                          .split(/[,\n;]+/)
+                          .map((addr) => addr.trim())
+                          .filter(
+                            (addr) =>
+                              addr.includes("@") &&
+                              addr.toLowerCase() !== cleanTarget.toLowerCase()
+                          );
+                        if (ccList.length > 0) {
+                          fields._cc = ccList.join(",");
+                        }
+
+                        for (const [k, v] of Object.entries(fields)) {
+                          const input = document.createElement("input");
+                          input.type = "hidden";
+                          input.name = k;
+                          input.value = v;
+                          form.appendChild(input);
+                        }
+
+                        document.body.appendChild(form);
+                        form.submit();
+                        document.body.removeChild(form);
+
+                        showNotice(
+                          "Activation sent. Open your Gmail inbox, click Activate Form, then click Save changes.",
+                          "info"
+                        );
+                      }}
+                      className="h-10 shrink-0 inline-flex items-center justify-center gap-1.5 theme-control border border-[var(--accent)]/40 bg-[var(--accent)]/12 px-3.5 text-xs font-medium text-[var(--accent-ink)] hover:bg-[var(--accent)]/20"
+                    >
+                      <EnvelopeSimpleIcon size={14} />
+                      Connect Gmail
+                      <ArrowSquareOutIcon size={12} />
+                    </button>
+                  </div>
+                  {(() => {
+                    const cleanTarget = draftSettings.orderGmail
+                      .trim()
+                      .replace(/^https?:\/\/formsubmit\.co\/(ajax\/)?/i, "")
+                      .replace(/^\/+|\/+$/g, "");
+                    const validTarget =
+                      cleanTarget.includes("@") ||
+                      /^[a-f0-9]{16,64}$/i.test(cleanTarget);
+                    if (!validTarget) {
+                      return (
+                        <p className="text-[11px] text-[var(--text-muted)]">
+                          Enter your Gmail or FormSubmit link, then click Connect Gmail to activate it.
+                        </p>
+                      );
                     }
-                    placeholder="owner@gmail.com or FormSubmit ID"
-                    className="h-10 theme-control border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-                  />
+                    const endpointUrl = `https://formsubmit.co/${cleanTarget}`;
+                    return (
+                      <div className="flex flex-wrap items-center justify-between gap-2 theme-control border border-[var(--border-hairline)] bg-[var(--bg-page)] px-2.5 py-1.5">
+                        <div className="min-w-0 flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                          <span className="shrink-0 text-[var(--text-muted)]">
+                            Form link:
+                          </span>
+                          <span className="truncate font-mono text-[var(--text-primary)]">
+                            {endpointUrl}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(endpointUrl);
+                            showNotice("Order form link copied", "info");
+                          }}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-ink)] hover:underline"
+                        >
+                          <CopyIcon size={12} />
+                          Copy
+                        </button>
+                      </div>
+                    );
+                  })()}
                   <p className="text-[11px] text-[var(--text-muted)]">
-                    Main address where new orders are sent.
+                    After adding a new Gmail, click Connect Gmail and confirm the activation email once.
                   </p>
                 </div>
 
