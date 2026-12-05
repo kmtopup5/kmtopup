@@ -23,7 +23,7 @@
   "orderGmail": "kmtopup5@gmail.com",
   "optionalEmails": "",
   "theme": {
-    "mode": "navy",
+    "mode": "light",
     "accent": "#059669",
     "font": "jakarta",
     "radius": "sharp",
