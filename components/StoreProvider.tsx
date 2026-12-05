@@ -202,33 +202,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // Dynamically sync browser tab favicon & Apple touch icon whenever Admin changes the logo
   useEffect(() => {
     if (typeof document === "undefined") return;
-    const rawLogo = settings.logoUrl?.trim();
-    const versionTag = lastSyncedAt || Date.now();
-    const iconHref = rawLogo
-      ? rawLogo.startsWith("data:image/")
-        ? rawLogo
-        : `${resolveCmsMediaUrl(rawLogo)}${
-            resolveCmsMediaUrl(rawLogo).includes("?") ? "&" : "?"
-          }v=${versionTag}`
-      : `/api/cms/icon?size=64&v=${versionTag}`;
+    const rawLogo = settings.logoUrl?.trim() || "";
+    const cacheKey = `${encodeURIComponent(rawLogo)}-${lastSyncedAt || "live"}`;
+    const isDataUrl = rawLogo.startsWith("data:image/");
 
-    const appleHref = rawLogo?.startsWith("data:image/")
+    const iconHref = isDataUrl
       ? rawLogo
-      : `/api/cms/icon?size=180&v=${versionTag}`;
+      : `/api/cms/icon?size=64&v=${cacheKey}`;
+    const appleHref = isDataUrl
+      ? rawLogo
+      : `/api/cms/icon?size=180&v=${cacheKey}`;
 
-    const upsertLink = (rel: string, href: string) => {
-      let el = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
-      if (!el) {
-        el = document.createElement("link");
-        el.rel = rel;
-        document.head.appendChild(el);
-      }
+    const replaceLinks = (rel: string, href: string, type?: string) => {
+      document
+        .querySelectorAll<HTMLLinkElement>(`link[rel="${rel}"]`)
+        .forEach((node) => node.remove());
+      const el = document.createElement("link");
+      el.rel = rel;
+      if (type) el.type = type;
       el.href = href;
+      document.head.appendChild(el);
     };
 
-    upsertLink("icon", iconHref);
-    upsertLink("shortcut icon", iconHref);
-    upsertLink("apple-touch-icon", appleHref);
+    const mimeType = isDataUrl ? undefined : "image/png";
+    replaceLinks("icon", iconHref, mimeType);
+    replaceLinks("shortcut icon", iconHref, mimeType);
+    replaceLinks("apple-touch-icon", appleHref);
   }, [settings.logoUrl, lastSyncedAt]);
 
   const flushRemoteSync = useCallback(

@@ -3,13 +3,30 @@ import sharp from "sharp";
 import { readCmsBinaryFile, readCmsJsonFile } from "@/lib/serverGithub";
 import type { PublicStoreConfig } from "@/lib/types";
 
-const ALLOWED_SIZES = new Set([32, 64, 180, 192, 512]);
+const ALLOWED_SIZES = new Set([32, 48, 64, 180, 192, 512]);
+
+function wrapPngAsIco(png: Buffer, size: number): Buffer {
+  const header = Buffer.alloc(22);
+  header.writeUInt16LE(0, 0); // reserved
+  header.writeUInt16LE(1, 2); // type: ICO
+  header.writeUInt16LE(1, 4); // count: 1 image
+  header.writeUInt8(size >= 256 ? 0 : size, 6);
+  header.writeUInt8(size >= 256 ? 0 : size, 7);
+  header.writeUInt8(0, 8);
+  header.writeUInt8(0, 9);
+  header.writeUInt16LE(1, 10);
+  header.writeUInt16LE(32, 12);
+  header.writeUInt32LE(png.length, 14);
+  header.writeUInt32LE(22, 18);
+  return Buffer.concat([header, png]);
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const rawSize = Number(searchParams.get("size") || "192");
   const size = ALLOWED_SIZES.has(rawSize) ? rawSize : 192;
   const maskable = searchParams.get("maskable") === "1";
+  const wantIco = searchParams.get("format") === "ico";
 
   let logoPath = "public/images/brand-logo.webp";
   try {
@@ -62,6 +79,17 @@ export async function GET(request: Request) {
       .composite([{ input: resized, gravity: "center" }])
       .png()
       .toBuffer();
+
+    if (wantIco) {
+      const ico = wrapPngAsIco(finalPng, size);
+      return new NextResponse(new Uint8Array(ico), {
+        status: 200,
+        headers: {
+          "Content-Type": "image/x-icon",
+          "Cache-Control": "no-store, max-age=0",
+        },
+      });
+    }
 
     return new NextResponse(new Uint8Array(finalPng), {
       status: 200,
