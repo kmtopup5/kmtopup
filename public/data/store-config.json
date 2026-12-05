@@ -25,8 +25,8 @@
   "theme": {
     "mode": "navy",
     "accent": "#059669",
-    "font": "outfit",
-    "radius": "balanced",
+    "font": "jakarta",
+    "radius": "sharp",
     "density": "comfortable",
     "homepageLayout": "topup-grid",
     "mobileAppMode": true
