@@ -131,30 +131,30 @@
   },
   {
     "id": "mlbb-86",
-    "name": "86 Diamonds",
+    "name": "150 + 150  Diamonds",
     "diamonds": 86,
     "category": "mobile-legends",
-    "priceNpr": 210,
+    "priceNpr": 415,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/86-diamonds-mxazjb91.webp"
   },
   {
     "id": "mlbb-172",
-    "name": "172 Diamonds",
+    "name": "250 + 250   Diamonds",
     "diamonds": 172,
     "category": "mobile-legends",
-    "priceNpr": 415,
+    "priceNpr": 660,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/172-diamonds-mx9j9mzq.webp"
   },
   {
     "id": "mlbb-257",
-    "name": "257 Diamonds",
+    "name": "500 + 500  Diamonds",
     "diamonds": 257,
     "category": "mobile-legends",
-    "priceNpr": 620,
+    "priceNpr": 1350,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/257-diamonds-mx9j9mzq.webp"
@@ -271,10 +271,10 @@
   },
   {
     "id": "prod-mx9hkt51",
-    "name": "km",
+    "name": "Monthly Elite Pass ",
     "diamonds": 0,
     "category": "mobile-legends",
-    "priceNpr": 19,
+    "priceNpr": 680,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/km-mx9j9mzr.webp"
@@ -368,5 +368,15 @@
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/3850-uc-mxayhq5h.webp"
+  },
+  {
+    "id": "prod-mxazqhr3",
+    "name": "Weekly Elite Pack",
+    "diamonds": 0,
+    "category": "mobile-legends",
+    "priceNpr": 140,
+    "deliveryTime": "5–10 mins",
+    "inStock": true,
+    "image": "/images/products/weekly-elite-pack-mxazwx7l.webp"
   }
 ]
