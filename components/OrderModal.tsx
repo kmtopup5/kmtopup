@@ -29,6 +29,7 @@ import {
 import {
   resolveCategoryCoverImage,
   resolveCheckoutFieldConfig,
+  resolvePackageCurrencyImage,
   sortCategoriesForDisplay,
 } from "@/lib/promotions";
 import { formatNpr, generateOrderId } from "@/lib/storage";
@@ -596,12 +597,16 @@ export function OrderModal({
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     {categoryPackages.map((pkg) => {
                       const selected = pkg.id === activePackage.id;
+                      const currencyThumb = resolvePackageCurrencyImage(
+                        pkg,
+                        activeCategory
+                      );
                       return (
                         <button
                           key={pkg.id}
                           type="button"
                           onClick={() => setActivePackage(pkg)}
-                          className={`relative flex flex-col items-center justify-center gap-1 theme-inner border px-3 py-3 text-center transition-all active:scale-[0.98] ${
+                          className={`relative flex flex-col items-center justify-center gap-1.5 theme-inner border px-3 py-3 text-center transition-all active:scale-[0.98] ${
                             selected
                               ? "border-[var(--accent)] bg-[var(--accent)]/12 ring-1 ring-[var(--accent)]/40"
                               : "border-[var(--border-hairline)] bg-[var(--bg-card)] hover:border-[var(--border-strong)]"
@@ -614,8 +619,16 @@ export function OrderModal({
                               className="absolute right-2 top-2 text-[var(--accent)]"
                             />
                           )}
-                          <div className="flex items-center justify-center gap-1.5 max-w-full px-3">
-                            <PackageTileIcon pkg={pkg} />
+                          {currencyThumb ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={resolveCmsMediaUrl(currencyThumb)}
+                              alt={pkg.name}
+                              className="h-9 w-9 rounded-lg object-cover border border-[var(--border-hairline)] bg-[var(--bg-deep)]"
+                            />
+                          ) : null}
+                          <div className="flex items-center justify-center gap-1.5 max-w-full px-2">
+                            {!currencyThumb && <PackageTileIcon pkg={pkg} />}
                             <span className="text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] leading-tight line-clamp-2">
                               {pkg.name}
                             </span>
@@ -634,7 +647,22 @@ export function OrderModal({
                   {/* Selected Package + Quantity Row */}
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 py-2.5 text-xs">
                     <div className="flex items-center gap-2 min-w-0">
-                      <PackageTileIcon pkg={activePackage} />
+                      {(() => {
+                        const activeThumb = resolvePackageCurrencyImage(
+                          activePackage,
+                          activeCategory
+                        );
+                        return activeThumb ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={resolveCmsMediaUrl(activeThumb)}
+                            alt={activePackage.name}
+                            className="h-5 w-5 shrink-0 rounded object-cover border border-[var(--border-hairline)]"
+                          />
+                        ) : (
+                          <PackageTileIcon pkg={activePackage} />
+                        );
+                      })()}
                       <span className="font-medium text-[var(--text-primary)] truncate">
                         {activePackage.name}
                       </span>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useRef, useState } from "react";
 import { toast } from "@heroui/react";
@@ -32,16 +32,20 @@ import {
   DEFAULT_PROMOTIONS,
   formatScheduleLabel,
   getActivePromotions,
+  getDefaultProContent,
   getPromotionEffectiveStatus,
   getPromotionStats,
   toDatetimeLocalValue,
 } from "@/lib/promotions";
 import type {
   Promotion,
+  PromotionCardItem,
   PromotionEffectiveStatus,
   PromotionIcon,
   PromotionImagePosition,
   PromotionPreset,
+  PromotionProContent,
+  PromotionTableRow,
   PromotionTextFont,
   PromotionTextSize,
   PromotionType,
@@ -81,10 +85,19 @@ const PRESET_OPTIONS: Array<{
   label: string;
 }> = [
   { value: "custom", label: "Custom image" },
-  { value: "membership", label: "Membership Pro" },
-  { value: "diamond-topup", label: "Diamond Top Up Pro" },
-  { value: "level-up", label: "Level Up Pass Pro" },
-  { value: "evo-pass", label: "EVO & VIP Pass Pro" },
+  { value: "membership", label: "Table card" },
+  { value: "diamond-topup", label: "Badges & Gem" },
+  { value: "level-up", label: "Milestone grid" },
+  { value: "evo-pass", label: "Plan cards" },
+];
+
+const PRO_ACCENT_SWATCHES = [
+  { label: "Gold", hex: "#f59e0b" },
+  { label: "Emerald", hex: "#10b981" },
+  { label: "Yellow", hex: "#facc15" },
+  { label: "Indigo", hex: "#6366f1" },
+  { label: "Sky", hex: "#38bdf8" },
+  { label: "Rose", hex: "#f43f5e" },
 ];
 
 const TEXT_SIZE_OPTIONS: Array<{ value: PromotionTextSize; label: string }> = [
@@ -279,6 +292,10 @@ export function AdminPromotionsSection({
       ...editingDraft,
       preset:
         editingDraft.type === "full-banner" ? editingDraft.preset : undefined,
+      proContent:
+        editingDraft.type === "full-banner" && editingDraft.preset
+          ? editingDraft.proContent
+          : undefined,
       title: editingDraft.title.trim(),
       description: editingDraft.description.trim(),
       badgeLabel: editingDraft.badgeLabel?.trim() || "",
@@ -433,7 +450,7 @@ export function AdminPromotionsSection({
                 </div>
                 <p className="mt-1.5 text-xs text-[var(--text-secondary)] truncate">
                   {liveSlots.fullBanners.length > 0
-                    ? liveSlots.fullBanners.map((b) => b.title).join(" · ")
+                    ? liveSlots.fullBanners.map((b) => b.title).join(" Â· ")
                     : "Hidden on homepage until you activate one"}
                 </p>
               </div>
@@ -467,7 +484,7 @@ export function AdminPromotionsSection({
                 </div>
                 <p className="mt-1.5 text-xs text-[var(--text-secondary)] truncate">
                   {liveSlots.halfBanners.length > 0
-                    ? liveSlots.halfBanners.map((b) => b.title).join(" · ")
+                    ? liveSlots.halfBanners.map((b) => b.title).join(" Â· ")
                     : "Hidden on homepage until you add one"}
                 </p>
               </div>
@@ -501,7 +518,7 @@ export function AdminPromotionsSection({
                 </div>
                 <p className="mt-1.5 text-xs text-[var(--text-secondary)] truncate">
                   {liveSlots.simplePromotions.length > 0
-                    ? liveSlots.simplePromotions.map((s) => s.title).join(" · ")
+                    ? liveSlots.simplePromotions.map((s) => s.title).join(" Â· ")
                     : "Hidden on homepage until you add one"}
                 </p>
               </div>
@@ -608,7 +625,7 @@ export function AdminPromotionsSection({
               {editingDraft.type === "full-banner" && (
                 <div>
                   <label className="block text-xs text-[var(--text-secondary)] mb-1.5">
-                    Banner style
+                    Banner design
                   </label>
                   <div className="flex flex-wrap gap-1.5">
                     {PRESET_OPTIONS.map((opt) => {
@@ -618,13 +635,27 @@ export function AdminPromotionsSection({
                         <button
                           key={opt.value}
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            if (opt.value === "custom") {
+                              setEditingDraft({
+                                ...editingDraft,
+                                preset: undefined,
+                                proContent: undefined,
+                              });
+                              return;
+                            }
+                            const nextPreset = opt.value;
+                            const nextDefaults = getDefaultProContent(nextPreset);
                             setEditingDraft({
                               ...editingDraft,
-                              preset:
-                                opt.value === "custom" ? undefined : opt.value,
-                            })
-                          }
+                              preset: nextPreset,
+                              proContent:
+                                editingDraft.preset === nextPreset &&
+                                editingDraft.proContent
+                                  ? editingDraft.proContent
+                                  : nextDefaults,
+                            });
+                          }}
                           className={`h-8 theme-control border px-2.5 text-xs font-medium transition-colors ${
                             isSelected
                               ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--text-primary)]"
@@ -638,6 +669,388 @@ export function AdminPromotionsSection({
                   </div>
                 </div>
               )}
+
+              {/* Pro Banner Content Builder (Table / Badges / Milestones / Plan Cards) */}
+              {editingDraft.type === "full-banner" &&
+                editingDraft.preset &&
+                (() => {
+                  const preset = editingDraft.preset;
+                  const defaults = getDefaultProContent(preset);
+                  const pro: PromotionProContent = {
+                    ...defaults,
+                    ...(editingDraft.proContent || {}),
+                  };
+                  const patchPro = (patch: Partial<PromotionProContent>) =>
+                    setEditingDraft({
+                      ...editingDraft,
+                      proContent: { ...pro, ...patch },
+                    });
+
+                  return (
+                    <div className="theme-inner border border-[var(--border-strong)] bg-[var(--bg-page)] p-3.5 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-[var(--text-primary)]">
+                          Pro banner layout details
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] text-[var(--text-muted)]">
+                            Accent:
+                          </span>
+                          {PRO_ACCENT_SWATCHES.map((sw) => {
+                            const selected =
+                              (pro.accentColor || defaults.accentColor) ===
+                              sw.hex;
+                            return (
+                              <button
+                                key={sw.hex}
+                                type="button"
+                                title={sw.label}
+                                aria-label={`Accent ${sw.label}`}
+                                onClick={() =>
+                                  patchPro({ accentColor: sw.hex })
+                                }
+                                className={`h-5 w-5 rounded-full border-2 transition-transform ${
+                                  selected
+                                    ? "scale-110 border-white"
+                                    : "border-transparent opacity-75 hover:opacity-100"
+                                }`}
+                                style={{ backgroundColor: sw.hex }}
+                              />
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Footer note */}
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[11px] text-[var(--text-secondary)]">
+                          Footer tagline (optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={pro.footerNote ?? ""}
+                          onChange={(e) =>
+                            patchPro({ footerNote: e.target.value })
+                          }
+                          placeholder="Direct UID Top-Up Â· Nepal"
+                          className="h-8 theme-control border border-[var(--border-strong)] bg-[var(--bg-card)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                        />
+                      </div>
+
+                      {/* TABLE CARD BUILDER */}
+                      {preset === "membership" && (
+                        <div className="space-y-2.5">
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[11px] text-[var(--text-secondary)]">
+                              Table heading
+                            </label>
+                            <input
+                              type="text"
+                              value={pro.tableHeader ?? ""}
+                              onChange={(e) =>
+                                patchPro({ tableHeader: e.target.value })
+                              }
+                              placeholder="Membership Plans"
+                              className="h-8 theme-control border border-[var(--border-strong)] bg-[var(--bg-card)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] text-[var(--text-secondary)]">
+                                Table rows (up to 5)
+                              </span>
+                              {(pro.tableRows?.length || 0) < 5 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const rows: PromotionTableRow[] = [
+                                      ...(pro.tableRows || []),
+                                      {
+                                        label: "New Plan",
+                                        sublabel: "Details",
+                                        value: "NPR 500",
+                                      },
+                                    ];
+                                    patchPro({ tableRows: rows });
+                                  }}
+                                  className="text-[11px] font-medium text-[var(--accent-ink)] hover:underline"
+                                >
+                                  + Add row
+                                </button>
+                              )}
+                            </div>
+
+                            {(pro.tableRows || []).map((row, idx) => (
+                              <div
+                                key={idx}
+                                className="grid grid-cols-12 gap-1.5 items-center"
+                              >
+                                <input
+                                  type="text"
+                                  value={row.label}
+                                  onChange={(e) => {
+                                    const next = [...(pro.tableRows || [])];
+                                    next[idx] = { ...row, label: e.target.value };
+                                    patchPro({ tableRows: next });
+                                  }}
+                                  placeholder="Plan name"
+                                  className="col-span-4 h-8 theme-control border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                                />
+                                <input
+                                  type="text"
+                                  value={row.sublabel || ""}
+                                  onChange={(e) => {
+                                    const next = [...(pro.tableRows || [])];
+                                    next[idx] = {
+                                      ...row,
+                                      sublabel: e.target.value,
+                                    };
+                                    patchPro({ tableRows: next });
+                                  }}
+                                  placeholder="Subtitle"
+                                  className="col-span-4 h-8 theme-control border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                                />
+                                <input
+                                  type="text"
+                                  value={row.value}
+                                  onChange={(e) => {
+                                    const next = [...(pro.tableRows || [])];
+                                    next[idx] = { ...row, value: e.target.value };
+                                    patchPro({ tableRows: next });
+                                  }}
+                                  placeholder="Price / Value"
+                                  className="col-span-3 h-8 theme-control border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  aria-label="Remove row"
+                                  onClick={() => {
+                                    const next = (pro.tableRows || []).filter(
+                                      (_, i) => i !== idx
+                                    );
+                                    patchPro({ tableRows: next });
+                                  }}
+                                  className="col-span-1 flex h-8 items-center justify-center text-[var(--text-muted)] hover:text-[#e5484d]"
+                                >
+                                  <XIcon size={13} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* BADGES & GEM BUILDER */}
+                      {preset === "diamond-topup" && (
+                        <div className="flex flex-col gap-1">
+                          <label className="text-[11px] text-[var(--text-secondary)]">
+                            Highlight badges (comma-separated)
+                          </label>
+                          <input
+                            type="text"
+                            value={(pro.highlightTags || []).join(", ")}
+                            onChange={(e) =>
+                              patchPro({
+                                highlightTags: e.target.value
+                                  .split(",")
+                                  .map((t) => t.trim())
+                                  .filter(Boolean),
+                              })
+                            }
+                            placeholder="eSewa, Khalti, Fonepay QR, Mobile Banking"
+                            className="h-8 theme-control border border-[var(--border-strong)] bg-[var(--bg-card)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                          />
+                        </div>
+                      )}
+
+                      {/* MILESTONE GRID BUILDER */}
+                      {preset === "level-up" && (
+                        <div className="space-y-2.5">
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] text-[var(--text-secondary)]">
+                                Milestone cards (up to 4)
+                              </span>
+                              {(pro.tierItems?.length || 0) < 4 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const next: PromotionCardItem[] = [
+                                      ...(pro.tierItems || []),
+                                      {
+                                        top: "Tier",
+                                        main: "100",
+                                        sub: "Bonus",
+                                      },
+                                    ];
+                                    patchPro({ tierItems: next });
+                                  }}
+                                  className="text-[11px] font-medium text-[var(--accent-ink)] hover:underline"
+                                >
+                                  + Add box
+                                </button>
+                              )}
+                            </div>
+
+                            {(pro.tierItems || []).map((item, idx) => (
+                              <div
+                                key={idx}
+                                className="grid grid-cols-12 gap-1.5 items-center"
+                              >
+                                <input
+                                  type="text"
+                                  value={item.top}
+                                  onChange={(e) => {
+                                    const next = [...(pro.tierItems || [])];
+                                    next[idx] = { ...item, top: e.target.value };
+                                    patchPro({ tierItems: next });
+                                  }}
+                                  placeholder="Header"
+                                  className="col-span-4 h-8 theme-control border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                                />
+                                <input
+                                  type="text"
+                                  value={item.main}
+                                  onChange={(e) => {
+                                    const next = [...(pro.tierItems || [])];
+                                    next[idx] = { ...item, main: e.target.value };
+                                    patchPro({ tierItems: next });
+                                  }}
+                                  placeholder="Amount"
+                                  className="col-span-3 h-8 theme-control border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                                />
+                                <input
+                                  type="text"
+                                  value={item.sub || ""}
+                                  onChange={(e) => {
+                                    const next = [...(pro.tierItems || [])];
+                                    next[idx] = { ...item, sub: e.target.value };
+                                    patchPro({ tierItems: next });
+                                  }}
+                                  placeholder="Unit"
+                                  className="col-span-4 h-8 theme-control border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  aria-label="Remove box"
+                                  onClick={() => {
+                                    const next = (pro.tierItems || []).filter(
+                                      (_, i) => i !== idx
+                                    );
+                                    patchPro({ tierItems: next });
+                                  }}
+                                  className="col-span-1 flex h-8 items-center justify-center text-[var(--text-muted)] hover:text-[#e5484d]"
+                                >
+                                  <XIcon size={13} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[11px] text-[var(--text-secondary)]">
+                              Bottom summary bar
+                            </label>
+                            <input
+                              type="text"
+                              value={pro.tierTotalText ?? ""}
+                              onChange={(e) =>
+                                patchPro({ tierTotalText: e.target.value })
+                              }
+                              placeholder="Total: 800+ Diamonds Value"
+                              className="h-8 theme-control border border-[var(--border-strong)] bg-[var(--bg-card)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* PLAN / DURATION CARDS BUILDER */}
+                      {preset === "evo-pass" && (
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] text-[var(--text-secondary)]">
+                              Plan / duration cards (up to 4)
+                            </span>
+                            {(pro.cardItems?.length || 0) < 4 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next: PromotionCardItem[] = [
+                                    ...(pro.cardItems || []),
+                                    {
+                                      top: "14",
+                                      main: "Days",
+                                      sub: "Special Pass",
+                                    },
+                                  ];
+                                  patchPro({ cardItems: next });
+                                }}
+                                className="text-[11px] font-medium text-[var(--accent-ink)] hover:underline"
+                              >
+                                + Add card
+                              </button>
+                            )}
+                          </div>
+
+                          {(pro.cardItems || []).map((item, idx) => (
+                            <div
+                              key={idx}
+                              className="grid grid-cols-12 gap-1.5 items-center"
+                            >
+                              <input
+                                type="text"
+                                value={item.top}
+                                onChange={(e) => {
+                                  const next = [...(pro.cardItems || [])];
+                                  next[idx] = { ...item, top: e.target.value };
+                                  patchPro({ cardItems: next });
+                                }}
+                                placeholder="Big value (e.g. 30)"
+                                className="col-span-3 h-8 theme-control border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                              />
+                              <input
+                                type="text"
+                                value={item.main}
+                                onChange={(e) => {
+                                  const next = [...(pro.cardItems || [])];
+                                  next[idx] = { ...item, main: e.target.value };
+                                  patchPro({ cardItems: next });
+                                }}
+                                placeholder="Unit (e.g. Days)"
+                                className="col-span-4 h-8 theme-control border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                              />
+                              <input
+                                type="text"
+                                value={item.sub || ""}
+                                onChange={(e) => {
+                                  const next = [...(pro.cardItems || [])];
+                                  next[idx] = { ...item, sub: e.target.value };
+                                  patchPro({ cardItems: next });
+                                }}
+                                placeholder="Label"
+                                className="col-span-4 h-8 theme-control border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                aria-label="Remove card"
+                                onClick={() => {
+                                  const next = (pro.cardItems || []).filter(
+                                    (_, i) => i !== idx
+                                  );
+                                  patchPro({ cardItems: next });
+                                }}
+                                className="col-span-1 flex h-8 items-center justify-center text-[var(--text-muted)] hover:text-[#e5484d]"
+                              >
+                                <XIcon size={13} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2 flex flex-col gap-1.5">
@@ -853,41 +1266,6 @@ export function AdminPromotionsSection({
               )}
 
               {/* Image positioning + Icon + Slot / Order */}
-              {/* Pro Banner style selector (Full-width only) */}
-              {editingDraft.type === "full-banner" && (
-                <div>
-                  <label className="block text-xs text-[var(--text-secondary)] mb-1.5">
-                    Banner style
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {PRESET_OPTIONS.map((opt) => {
-                      const activePreset = editingDraft.preset ?? "custom";
-                      const isSelected = activePreset === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() =>
-                            setEditingDraft({
-                              ...editingDraft,
-                              preset:
-                                opt.value === "custom" ? undefined : opt.value,
-                            })
-                          }
-                          className={`h-8 theme-control border px-2.5 text-xs font-medium transition-colors ${
-                            isSelected
-                              ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--text-primary)]"
-                              : "border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {editingDraft.type !== "simple" && (
                   <div className="flex flex-col gap-1.5">
@@ -1016,7 +1394,7 @@ export function AdminPromotionsSection({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs text-[var(--text-secondary)]">
-                    Start date (optional · NPT)
+                    Start date (optional Â· NPT)
                   </label>
                   <input
                     type="datetime-local"
@@ -1032,7 +1410,7 @@ export function AdminPromotionsSection({
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs text-[var(--text-secondary)]">
-                    End date (optional · NPT)
+                    End date (optional Â· NPT)
                   </label>
                   <input
                     type="datetime-local"
@@ -1172,7 +1550,7 @@ export function AdminPromotionsSection({
                   onClick={() => setStatusFilter("all")}
                   className="h-8 theme-control border border-[var(--border-strong)] px-2.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 >
-                  Clear status ({statusFilter}) ×
+                  Clear status ({statusFilter}) Ã—
                 </button>
               )}
             </div>
@@ -1282,8 +1660,8 @@ export function AdminPromotionsSection({
                           <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-page)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
                             {TYPE_LABELS[promo.type]}
                             {promo.type === "half-banner"
-                              ? ` · Slot ${promo.displayOrder === 2 ? 2 : 1}`
-                              : ` · #${promo.displayOrder}`}
+                              ? ` Â· Slot ${promo.displayOrder === 2 ? 2 : 1}`
+                              : ` Â· #${promo.displayOrder}`}
                           </span>
                           {promo.preset && (
                             <span className="rounded border border-[#f59e0b]/35 bg-[#f59e0b]/12 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#f59e0b]">
@@ -1301,7 +1679,7 @@ export function AdminPromotionsSection({
                           {promo.startDate || promo.endDate
                             ? `${formatScheduleLabel(
                                 promo.startDate
-                              )} → ${formatScheduleLabel(promo.endDate)}`
+                              )} â†’ ${formatScheduleLabel(promo.endDate)}`
                             : "Always active when published"}
                         </p>
                       </div>

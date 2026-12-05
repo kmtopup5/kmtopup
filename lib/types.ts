@@ -13,7 +13,10 @@ export interface ProductCategory {
   name: string;
   formPreset?: CheckoutFormPreset;
   featured?: boolean;
+  /** Game cover artwork shown on storefront game cards and checkout header */
   image?: string;
+  /** Default currency / pack icon shown on currency tiles inside this game */
+  currencyImage?: string;
 }
 
 export type PromotionType = "full-banner" | "half-banner" | "simple";
@@ -52,10 +55,34 @@ export type PromotionEffectiveStatus =
   | "expired"
   | "disabled";
 
+export interface PromotionTableRow {
+  label: string;
+  sublabel?: string;
+  value: string;
+}
+
+export interface PromotionCardItem {
+  top: string;
+  main: string;
+  sub?: string;
+}
+
+export interface PromotionProContent {
+  accentColor?: string;
+  footerNote?: string;
+  tableHeader?: string;
+  tableRows?: PromotionTableRow[];
+  highlightTags?: string[];
+  tierItems?: PromotionCardItem[];
+  tierTotalText?: string;
+  cardItems?: PromotionCardItem[];
+}
+
 export interface Promotion {
   id: string;
   type: PromotionType;
   preset?: PromotionPreset;
+  proContent?: PromotionProContent;
   targetCategory?: string;
   title: string;
   description: string;

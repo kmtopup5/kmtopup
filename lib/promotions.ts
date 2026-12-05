@@ -3,10 +3,69 @@ import type {
   ProductCategory,
   Promotion,
   PromotionEffectiveStatus,
+  PromotionPreset,
+  PromotionProContent,
   PromotionTextFont,
   PromotionTextSize,
   TopUpPackage,
 } from "./types";
+
+export function getDefaultProContent(
+  preset: PromotionPreset
+): PromotionProContent {
+  switch (preset) {
+    case "diamond-topup":
+      return {
+        accentColor: "#f59e0b",
+        highlightTags: ["eSewa", "Khalti", "Fonepay QR", "Mobile Banking"],
+      };
+    case "level-up":
+      return {
+        accentColor: "#facc15",
+        footerNote: "Nepal (NPR) · Fast UID Verification",
+        tierItems: [
+          { top: "Level 6", main: "120", sub: "Diamonds" },
+          { top: "Level 10", main: "200", sub: "Diamonds" },
+          { top: "Level 20", main: "200", sub: "Diamonds" },
+          { top: "Level 30", main: "280", sub: "Diamonds" },
+        ],
+        tierTotalText: "Total: 800+ Diamonds Value",
+      };
+    case "evo-pass":
+      return {
+        accentColor: "#10b981",
+        footerNote: "Verified via Fonepay QR",
+        cardItems: [
+          { top: "3", main: "Days", sub: "Quick Pass" },
+          { top: "7", main: "Days", sub: "Weekly Pass" },
+          { top: "30", main: "Days", sub: "Monthly Pass" },
+        ],
+      };
+    default:
+      return {
+        accentColor: "#f59e0b",
+        footerNote: "Direct UID Top-Up · Nepal",
+        tableHeader: "Membership Plans",
+        tableRows: [
+          {
+            label: "Weekly Pass",
+            sublabel: "Instant + daily diamonds",
+            value: "450",
+          },
+          {
+            label: "Monthly Pass",
+            sublabel: "30 days daily claim",
+            value: "2,600",
+          },
+          {
+            label: "Level-Up Pass",
+            sublabel: "Unlock milestone rewards",
+            value: "800",
+          },
+        ],
+      };
+  }
+}
 
 export function getPromotionFontFamily(
   font?: PromotionTextFont
@@ -237,6 +296,27 @@ export function resolveCategoryCoverImage(
   );
   if (customProductImg) return customProductImg.image;
   return items[0]?.image || DEFAULT_FALLBACK_IMAGE;
+}
+
+/**
+ * Resolves the currency/pack thumbnail for an individual top-up package:
+ * 1. Explicit custom image uploaded on the package itself (ignoring default.jpg)
+ * 2. Shared currency image uploaded on the package's game/category
+ * 3. Empty string (so UI can show its crisp vector icon fallback)
+ */
+export function resolvePackageCurrencyImage(
+  pkg: Pick<TopUpPackage, "image"> | undefined,
+  cat: Pick<ProductCategory, "currencyImage"> | undefined
+): string {
+  const pkgImg = pkg?.image?.trim();
+  if (pkgImg && pkgImg !== DEFAULT_FALLBACK_IMAGE) {
+    return pkgImg;
+  }
+  const catCurrency = cat?.currencyImage?.trim();
+  if (catCurrency && catCurrency !== DEFAULT_FALLBACK_IMAGE) {
+    return catCurrency;
+  }
+  return "";
 }
 
 /**

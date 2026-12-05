@@ -570,10 +570,13 @@ export async function publishCmsFromServer(
   const nextCategories: ProductCategory[] = [];
   for (let i = 0; i < categories.length; i += 1) {
     const cat = categories[i];
-    if (cat.image && cat.image.startsWith("data:image/")) {
-      const base64 = cat.image.split(",")[1];
+    let coverImage = cat.image;
+    let currencyImage = cat.currencyImage;
+
+    if (coverImage && coverImage.startsWith("data:image/")) {
+      const base64 = coverImage.split(",")[1];
       if (base64) {
-        const ext = cat.image.startsWith("data:image/webp") ? "webp" : "png";
+        const ext = coverImage.startsWith("data:image/webp") ? "webp" : "png";
         const fileName = `${slugifyFileName(cat.name || cat.id)}-${Date.now().toString(36)}-${i}.${ext}`;
         const repoPath = `public/images/categories/${fileName}`;
         const buf = Buffer.from(base64, "base64");
@@ -583,14 +586,34 @@ export async function publishCmsFromServer(
           blobSha: computeGitBlobSha(buf),
           isImage: true,
         });
-        nextCategories.push({
-          ...cat,
-          image: `/images/categories/${fileName}`,
-        });
-        continue;
+        coverImage = `/images/categories/${fileName}`;
       }
     }
-    nextCategories.push(cat);
+
+    if (currencyImage && currencyImage.startsWith("data:image/")) {
+      const base64 = currencyImage.split(",")[1];
+      if (base64) {
+        const ext = currencyImage.startsWith("data:image/webp")
+          ? "webp"
+          : "png";
+        const fileName = `${slugifyFileName(cat.name || cat.id)}-currency-${Date.now().toString(36)}-${i}.${ext}`;
+        const repoPath = `public/images/categories/${fileName}`;
+        const buf = Buffer.from(base64, "base64");
+        candidates.push({
+          repoPath,
+          base64,
+          blobSha: computeGitBlobSha(buf),
+          isImage: true,
+        });
+        currencyImage = `/images/categories/${fileName}`;
+      }
+    }
+
+    nextCategories.push({
+      ...cat,
+      image: coverImage || undefined,
+      currencyImage: currencyImage || undefined,
+    });
   }
 
   const catalogJson = `${JSON.stringify(nextPackages, null, 2)}\n`;

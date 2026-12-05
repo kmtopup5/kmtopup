@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { resolveCmsMediaUrl } from "@/lib/githubCms";
 import {
+  getDefaultProContent,
   getPromotionFontFamily,
   getPromotionTextClasses,
 } from "@/lib/promotions";
@@ -25,16 +26,26 @@ interface ProPresetBannerSlideProps {
   onSlideClick?: (targetCat: string) => void;
 }
 
-function splitBannerTitle(title: string, fallbackTop: string, fallbackAccent: string) {
+function splitBannerTitle(
+  title: string,
+  fallbackTop: string,
+  fallbackAccent: string
+) {
   const clean = title.trim();
   if (!clean) return { top: fallbackTop, accent: fallbackAccent };
   const words = clean.split(/\s+/);
   if (words.length === 1) return { top: clean, accent: "" };
   if (words.length >= 3 && clean.toLowerCase().endsWith("top up")) {
-    return { top: words.slice(0, -2).join(" "), accent: words.slice(-2).join(" ") };
+    return {
+      top: words.slice(0, -2).join(" "),
+      accent: words.slice(-2).join(" "),
+    };
   }
   if (words.length >= 3 && clean.toLowerCase().endsWith("access pass")) {
-    return { top: words.slice(0, -2).join(" "), accent: words.slice(-2).join(" ") };
+    return {
+      top: words.slice(0, -2).join(" "),
+      accent: words.slice(-2).join(" "),
+    };
   }
   return {
     top: words.slice(0, -1).join(" "),
@@ -42,12 +53,26 @@ function splitBannerTitle(title: string, fallbackTop: string, fallbackAccent: st
   };
 }
 
+const TAG_BG_PALETTE = [
+  "#16a34a",
+  "#7c3aed",
+  "#dc2626",
+  "rgba(255,255,255,0.16)",
+  "#0284c7",
+  "#d97706",
+];
+
 export function ProPresetBannerSlide({
   promo,
   brandName = "KM TOPUP",
   compact = false,
   onSlideClick,
 }: ProPresetBannerSlideProps) {
+  const preset = promo.preset || "membership";
+  const defaults = getDefaultProContent(preset);
+  const pro = { ...defaults, ...(promo.proContent || {}) };
+  const accent = pro.accentColor || defaults.accentColor || "#f59e0b";
+
   const heightCls = compact
     ? "min-h-[195px] sm:min-h-[220px]"
     : "min-h-[225px] sm:min-h-[268px]";
@@ -55,15 +80,17 @@ export function ProPresetBannerSlide({
   const textScale = getPromotionTextClasses(promo.textSize, "pro", compact);
   const fontStyle = fontFamily ? { fontFamily } : undefined;
 
-  const customBg = promo.desktopImage ? resolveCmsMediaUrl(promo.desktopImage) : "";
+  const customBg = promo.desktopImage
+    ? resolveCmsMediaUrl(promo.desktopImage)
+    : "";
   const hasCta = Boolean(promo.ctaLabel?.trim() && promo.ctaUrl?.trim());
-  const externalCta = Boolean(promo.ctaUrl && /^https?:\/\//i.test(promo.ctaUrl.trim()));
+  const externalCta = Boolean(
+    promo.ctaUrl && /^https?:\/\//i.test(promo.ctaUrl.trim())
+  );
 
   const defaultCat =
     promo.targetCategory ||
-    (promo.preset === "diamond-topup"
-      ? "free-fire-diamonds"
-      : "passes-memberships");
+    (preset === "diamond-topup" ? "free-fire-diamonds" : "passes-memberships");
 
   const handleClick = () => {
     if (onSlideClick) onSlideClick(defaultCat);
@@ -95,8 +122,18 @@ export function ProPresetBannerSlide({
       </div>
     ) : null;
 
-  if (promo.preset === "diamond-topup") {
-    const { top, accent } = splitBannerTitle(promo.title, "Diamond", "Top Up");
+  // 1. BADGES & GEM DESIGN ("diamond-topup")
+  if (preset === "diamond-topup") {
+    const { top, accent: accentWord } = splitBannerTitle(
+      promo.title,
+      "Diamond",
+      "Top Up"
+    );
+    const tags =
+      pro.highlightTags && pro.highlightTags.length > 0
+        ? pro.highlightTags.filter((t) => t.trim())
+        : defaults.highlightTags || [];
+
     return (
       <div
         onClick={handleClick}
@@ -110,59 +147,106 @@ export function ProPresetBannerSlide({
         }}
         className={`relative z-10 grid grid-cols-1 md:grid-cols-12 items-center gap-5 px-5 py-6 sm:px-10 sm:py-7 cursor-pointer ${heightCls}`}
         style={{
-          background:
-            "radial-gradient(circle at 78% 45%, rgba(245,158,11,0.24), transparent 55%), radial-gradient(circle at 15% 20%, rgba(234,88,12,0.16), transparent 50%)",
+          background: `radial-gradient(circle at 78% 45%, color-mix(in srgb, ${accent} 26%, transparent), transparent 55%), radial-gradient(circle at 15% 20%, color-mix(in srgb, ${accent} 16%, transparent), transparent 50%)`,
         }}
       >
         {renderCustomBg()}
         <div className="relative z-10 md:col-span-7 space-y-2.5" style={fontStyle}>
           {promo.badgeLabel?.trim() && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f59e0b] px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#090d1a]">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#090d1a]"
+              style={{ backgroundColor: accent }}
+            >
               <FireIcon size={12} weight="fill" />
               {promo.badgeLabel}
             </span>
           )}
-          <h2 className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}>
+          <h2
+            className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}
+          >
             {top}
-            {accent && <span className="block text-[#f59e0b]">{accent}</span>}
+            {accentWord && (
+              <span className="block" style={{ color: accent }}>
+                {accentWord}
+              </span>
+            )}
           </h2>
           {promo.description?.trim() && (
-            <p className={`${textScale.description} text-white/80 whitespace-pre-line`}>
+            <p
+              className={`${textScale.description} text-white/80 whitespace-pre-line`}
+            >
               {promo.description}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="rounded bg-[#16a34a] px-2 py-0.5 text-[10px] font-bold text-white">
-              eSewa
-            </span>
-            <span className="rounded bg-[#7c3aed] px-2 py-0.5 text-[10px] font-bold text-white">
-              Khalti
-            </span>
-            <span className="rounded bg-[#dc2626] px-2 py-0.5 text-[10px] font-bold text-white">
-              Fonepay QR
-            </span>
-            <span className="rounded bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/90">
-              Mobile Banking
-            </span>
-          </div>
+          {tags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              {tags.map((tag, idx) => (
+                <span
+                  key={`${tag}-${idx}`}
+                  className="rounded px-2 py-0.5 text-[10px] font-bold text-white"
+                  style={{
+                    backgroundColor: TAG_BG_PALETTE[idx % TAG_BG_PALETTE.length],
+                  }}
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+          {pro.footerNote?.trim() && (
+            <p className="text-[11px] text-white/60">
+              {pro.footerNote} ·{" "}
+              <span className="font-semibold" style={{ color: accent }}>
+                {brandName}
+              </span>
+            </p>
+          )}
           {renderCta()}
         </div>
 
         <div className="relative z-10 hidden md:flex md:col-span-5 items-center justify-center">
           <div className="relative flex h-40 w-44 items-center justify-center">
-            <div className="h-24 w-24 rotate-45 rounded-xl bg-gradient-to-br from-[#f59e0b] to-[#ea580c] shadow-2xl shadow-[#f59e0b]/25 flex items-center justify-center">
+            <div
+              className="h-24 w-24 rotate-45 rounded-xl shadow-2xl flex items-center justify-center"
+              style={{
+                background: `linear-gradient(135deg, ${accent}, color-mix(in srgb, ${accent} 60%, #ea580c))`,
+                boxShadow: `0 20px 40px -12px color-mix(in srgb, ${accent} 35%, transparent)`,
+              }}
+            >
               <div className="h-9 w-9 rounded-sm bg-white/85" />
             </div>
-            <div className="absolute right-1 top-2 h-11 w-11 rotate-45 rounded-lg bg-[#f59e0b]/60" />
-            <div className="absolute bottom-2 right-5 h-7 w-7 rotate-45 rounded-md bg-[#ea580c]/70" />
+            <div
+              className="absolute right-1 top-2 h-11 w-11 rotate-45 rounded-lg opacity-60"
+              style={{ backgroundColor: accent }}
+            />
+            <div
+              className="absolute bottom-2 right-5 h-7 w-7 rotate-45 rounded-md opacity-75"
+              style={{ backgroundColor: accent }}
+            />
           </div>
         </div>
       </div>
     );
   }
 
-  if (promo.preset === "level-up") {
-    const { top, accent } = splitBannerTitle(promo.title, "Level Up", "Pass");
+  // 2. MILESTONE GRID DESIGN ("level-up")
+  if (preset === "level-up") {
+    const { top, accent: accentWord } = splitBannerTitle(
+      promo.title,
+      "Level Up",
+      "Pass"
+    );
+    const tiers =
+      pro.tierItems && pro.tierItems.length > 0
+        ? pro.tierItems
+        : defaults.tierItems || [];
+    const gridCols =
+      tiers.length <= 2
+        ? "grid-cols-2"
+        : tiers.length === 3
+          ? "grid-cols-3"
+          : "grid-cols-4";
+
     return (
       <div
         onClick={handleClick}
@@ -176,49 +260,62 @@ export function ProPresetBannerSlide({
         }}
         className={`relative z-10 grid grid-cols-1 md:grid-cols-12 items-center gap-5 px-5 py-6 sm:px-10 sm:py-7 cursor-pointer ${heightCls}`}
         style={{
-          background:
-            "radial-gradient(circle at 75% 40%, rgba(234,179,8,0.22), transparent 55%), radial-gradient(circle at 20% 80%, rgba(161,98,7,0.2), transparent 50%)",
+          background: `radial-gradient(circle at 75% 40%, color-mix(in srgb, ${accent} 24%, transparent), transparent 55%), radial-gradient(circle at 20% 80%, color-mix(in srgb, ${accent} 16%, transparent), transparent 50%)`,
         }}
       >
         {renderCustomBg()}
         <div className="relative z-10 md:col-span-5 space-y-2.5" style={fontStyle}>
           {promo.badgeLabel?.trim() && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#facc15] px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#090d1a]">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#090d1a]"
+              style={{ backgroundColor: accent }}
+            >
               <StarIcon size={12} weight="fill" />
               {promo.badgeLabel}
             </span>
           )}
-          <h2 className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}>
+          <h2
+            className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}
+          >
             {top}
-            {accent && <span className="block text-[#facc15]">{accent}</span>}
+            {accentWord && (
+              <span className="block" style={{ color: accent }}>
+                {accentWord}
+              </span>
+            )}
           </h2>
           {promo.description?.trim() && (
-            <p className={`${textScale.description} text-white/80 whitespace-pre-line`}>
+            <p
+              className={`${textScale.description} text-white/80 whitespace-pre-line`}
+            >
               {promo.description}
             </p>
           )}
           <p className="text-[11px] text-white/60">
-            Nepal (NPR) · Fast UID Verification ·{" "}
-            <span className="font-semibold text-[#facc15]">{brandName}</span>
+            {pro.footerNote?.trim() || "Nepal (NPR) · Fast UID Verification"} ·{" "}
+            <span className="font-semibold" style={{ color: accent }}>
+              {brandName}
+            </span>
           </p>
           {renderCta()}
         </div>
 
         <div className="relative z-10 hidden md:block md:col-span-7">
           <div className="mx-auto max-w-md space-y-2.5">
-            <div className="grid grid-cols-4 gap-2">
-              {[
-                { lvl: "Level 6", dm: "120" },
-                { lvl: "Level 10", dm: "200" },
-                { lvl: "Level 20", dm: "200" },
-                { lvl: "Level 30", dm: "280" },
-              ].map((tier) => (
+            <div className={`grid ${gridCols} gap-2`}>
+              {tiers.slice(0, 4).map((tier, idx) => (
                 <div
-                  key={tier.lvl}
-                  className="overflow-hidden rounded-lg border border-[#facc15]/40 bg-[#1a1508]/90 text-center"
+                  key={`${tier.top}-${idx}`}
+                  className="overflow-hidden rounded-lg border bg-[#121629]/90 text-center"
+                  style={{
+                    borderColor: `color-mix(in srgb, ${accent} 42%, transparent)`,
+                  }}
                 >
-                  <div className="bg-[#facc15] py-1 text-[10px] font-bold text-[#090d1a]">
-                    {tier.lvl}
+                  <div
+                    className="py-1 px-1 text-[10px] font-bold text-[#090d1a] truncate"
+                    style={{ backgroundColor: accent }}
+                  >
+                    {tier.top || `Tier ${idx + 1}`}
                   </div>
                   <div className="py-2.5 px-1">
                     <DiamondIcon
@@ -226,30 +323,51 @@ export function ProPresetBannerSlide({
                       weight="fill"
                       className="mx-auto text-[#38bdf8]"
                     />
-                    <p className="mt-1 font-mono text-sm font-bold text-white tabular-nums">
-                      {tier.dm}
+                    <p className="mt-1 font-mono text-sm font-bold text-white tabular-nums truncate">
+                      {tier.main}
                     </p>
-                    <p className="text-[9px] text-white/60">Diamonds</p>
+                    {tier.sub && (
+                      <p className="text-[9px] text-white/60 truncate">
+                        {tier.sub}
+                      </p>
+                    )}
                   </div>
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-center gap-1.5 rounded-lg bg-[#f59e0b] py-2 text-xs font-extrabold text-[#090d1a]">
-              <CrownIcon size={14} weight="fill" />
-              Total: 800+ Diamonds Value
-            </div>
+            {pro.tierTotalText?.trim() && (
+              <div
+                className="flex items-center justify-center gap-1.5 rounded-lg py-2 px-3 text-xs font-extrabold text-[#090d1a]"
+                style={{ backgroundColor: accent }}
+              >
+                <CrownIcon size={14} weight="fill" />
+                {pro.tierTotalText}
+              </div>
+            )}
           </div>
         </div>
       </div>
     );
   }
 
-  if (promo.preset === "evo-pass") {
-    const { top, accent } = splitBannerTitle(
+  // 3. PLAN / DURATION CARDS DESIGN ("evo-pass")
+  if (preset === "evo-pass") {
+    const { top, accent: accentWord } = splitBannerTitle(
       promo.title,
       "EVO & VIP",
       "Access Pass"
     );
+    const cards =
+      pro.cardItems && pro.cardItems.length > 0
+        ? pro.cardItems
+        : defaults.cardItems || [];
+    const gridCols =
+      cards.length <= 2
+        ? "grid-cols-2"
+        : cards.length === 4
+          ? "grid-cols-4"
+          : "grid-cols-3";
+
     return (
       <div
         onClick={handleClick}
@@ -263,50 +381,70 @@ export function ProPresetBannerSlide({
         }}
         className={`relative z-10 grid grid-cols-1 md:grid-cols-12 items-center gap-5 px-5 py-6 sm:px-10 sm:py-7 cursor-pointer ${heightCls}`}
         style={{
-          background:
-            "radial-gradient(circle at 75% 45%, rgba(16,185,129,0.22), transparent 55%), radial-gradient(circle at 15% 70%, rgba(5,150,105,0.16), transparent 50%)",
+          background: `radial-gradient(circle at 75% 45%, color-mix(in srgb, ${accent} 24%, transparent), transparent 55%), radial-gradient(circle at 15% 70%, color-mix(in srgb, ${accent} 16%, transparent), transparent 50%)`,
         }}
       >
         {renderCustomBg()}
         <div className="relative z-10 md:col-span-6 space-y-2.5" style={fontStyle}>
           {promo.badgeLabel?.trim() && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10b981] px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#041811]">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#041811]"
+              style={{ backgroundColor: accent }}
+            >
               <LightningIcon size={12} weight="fill" />
               {promo.badgeLabel}
             </span>
           )}
-          <h2 className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}>
+          <h2
+            className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}
+          >
             {top}
-            {accent && <span className="block text-[#10b981]">{accent}</span>}
+            {accentWord && (
+              <span className="block" style={{ color: accent }}>
+                {accentWord}
+              </span>
+            )}
           </h2>
           {promo.description?.trim() && (
-            <p className={`${textScale.description} text-white/80 whitespace-pre-line`}>
+            <p
+              className={`${textScale.description} text-white/80 whitespace-pre-line`}
+            >
               {promo.description}
             </p>
           )}
           <p className="text-[11px] text-white/60">
-            Verified via Fonepay QR ·{" "}
-            <span className="font-semibold text-[#10b981]">{brandName}</span>
+            {pro.footerNote?.trim() || "Verified via Fonepay QR"} ·{" "}
+            <span className="font-semibold" style={{ color: accent }}>
+              {brandName}
+            </span>
           </p>
           {renderCta()}
         </div>
 
         <div className="relative z-10 hidden md:block md:col-span-6">
-          <div className="mx-auto grid max-w-sm grid-cols-3 gap-2.5">
-            {[
-              { num: "3", unit: "Days", label: "Quick Pass" },
-              { num: "7", unit: "Days", label: "Weekly Pass" },
-              { num: "30", unit: "Days", label: "Monthly Pass" },
-            ].map((card) => (
+          <div className={`mx-auto grid max-w-sm ${gridCols} gap-2.5`}>
+            {cards.slice(0, 4).map((card, idx) => (
               <div
-                key={card.num}
-                className="rounded-xl border border-[#10b981]/45 bg-[#062018]/90 p-3.5 text-left"
+                key={`${card.top}-${idx}`}
+                className="rounded-xl border bg-[#0c1626]/90 p-3.5 text-left"
+                style={{
+                  borderColor: `color-mix(in srgb, ${accent} 45%, transparent)`,
+                }}
               >
-                <p className="font-mono text-2xl font-extrabold text-white tabular-nums">
-                  {card.num}
+                <p className="font-mono text-2xl font-extrabold text-white tabular-nums truncate">
+                  {card.top}
                 </p>
-                <p className="text-xs font-bold text-[#10b981]">{card.unit}</p>
-                <p className="mt-1 text-[10px] text-white/60">{card.label}</p>
+                <p
+                  className="text-xs font-bold truncate"
+                  style={{ color: accent }}
+                >
+                  {card.main}
+                </p>
+                {card.sub && (
+                  <p className="mt-1 text-[10px] text-white/60 truncate">
+                    {card.sub}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -315,8 +453,17 @@ export function ProPresetBannerSlide({
     );
   }
 
-  // Default Pro Preset: "membership"
-  const { top, accent } = splitBannerTitle(promo.title, "Membership", "Nepal");
+  // 4. TABLE CARD DESIGN ("membership")
+  const { top, accent: accentWord } = splitBannerTitle(
+    promo.title,
+    "Membership",
+    "Nepal"
+  );
+  const rows =
+    pro.tableRows && pro.tableRows.length > 0
+      ? pro.tableRows
+      : defaults.tableRows || [];
+
   return (
     <div
       onClick={handleClick}
@@ -330,8 +477,7 @@ export function ProPresetBannerSlide({
       }}
       className={`relative z-10 grid grid-cols-1 md:grid-cols-12 items-center gap-5 px-5 py-6 sm:px-10 sm:py-7 cursor-pointer ${heightCls}`}
       style={{
-        background:
-          "radial-gradient(circle at 80% 30%, rgba(99,102,241,0.22), transparent 55%), radial-gradient(circle at 18% 80%, rgba(245,158,11,0.16), transparent 55%)",
+        background: `radial-gradient(circle at 80% 30%, rgba(99,102,241,0.22), transparent 55%), radial-gradient(circle at 18% 80%, color-mix(in srgb, ${accent} 18%, transparent), transparent 55%)`,
       }}
     >
       {renderCustomBg()}
@@ -342,61 +488,67 @@ export function ProPresetBannerSlide({
             {promo.badgeLabel}
           </span>
         )}
-        <h2 className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}>
+        <h2
+          className={`${textScale.title} font-extrabold tracking-tight text-white whitespace-pre-line`}
+        >
           {top}
-          {accent && <span className="block text-[#f59e0b]">{accent}</span>}
+          {accentWord && (
+            <span className="block" style={{ color: accent }}>
+              {accentWord}
+            </span>
+          )}
         </h2>
         {promo.description?.trim() && (
-          <p className={`${textScale.description} text-white/80 whitespace-pre-line`}>
+          <p
+            className={`${textScale.description} text-white/80 whitespace-pre-line`}
+          >
             {promo.description}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-white/60">
-          <span>Direct UID Top-Up · Nepal</span>
+          <span>{pro.footerNote?.trim() || "Direct UID Top-Up · Nepal"}</span>
           <span>·</span>
-          <span className="font-semibold text-[#f59e0b]">{brandName}</span>
+          <span className="font-semibold" style={{ color: accent }}>
+            {brandName}
+          </span>
         </div>
         {renderCta()}
       </div>
 
       <div className="relative z-10 hidden md:block md:col-span-6">
-        <div className="mx-auto max-w-sm overflow-hidden rounded-xl border border-[#f59e0b]/45 bg-[#121933]/90 shadow-xl">
-          <div className="bg-[#f59e0b] px-4 py-1.5 text-center text-xs font-extrabold uppercase tracking-wider text-[#090d1a]">
-            Membership Plans
+        <div
+          className="mx-auto max-w-sm overflow-hidden rounded-xl border bg-[#121933]/90 shadow-xl"
+          style={{
+            borderColor: `color-mix(in srgb, ${accent} 45%, transparent)`,
+          }}
+        >
+          <div
+            className="px-4 py-1.5 text-center text-xs font-extrabold uppercase tracking-wider text-[#090d1a]"
+            style={{ backgroundColor: accent }}
+          >
+            {pro.tableHeader?.trim() || "Featured Plans"}
           </div>
           <div className="divide-y divide-white/10 p-3 space-y-1.5">
-            {[
-              {
-                name: "Weekly Pass",
-                sub: "Instant + daily diamonds",
-                val: "450",
-              },
-              {
-                name: "Monthly Pass",
-                sub: "30 days daily claim",
-                val: "2,600",
-              },
-              {
-                name: "Level-Up Pass",
-                sub: "Unlock milestone rewards",
-                val: "800",
-              },
-            ].map((row) => (
+            {rows.slice(0, 5).map((row, idx) => (
               <div
-                key={row.name}
+                key={`${row.label}-${idx}`}
                 className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.04] px-3 py-2"
               >
-                <div>
-                  <p className="text-xs font-semibold text-white">{row.name}</p>
-                  <p className="text-[10px] text-white/55">{row.sub}</p>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-white truncate">
+                    {row.label}
+                  </p>
+                  {row.sublabel && (
+                    <p className="text-[10px] text-white/55 truncate">
+                      {row.sublabel}
+                    </p>
+                  )}
                 </div>
-                <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#f59e0b] tabular-nums">
-                  = {row.val}
-                  <DiamondIcon
-                    size={12}
-                    weight="fill"
-                    className="text-[#38bdf8]"
-                  />
+                <span
+                  className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-bold tabular-nums"
+                  style={{ color: accent }}
+                >
+                  {row.value}
                 </span>
               </div>
             ))}

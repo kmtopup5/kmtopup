@@ -596,21 +596,57 @@ export function AdminDashboard() {
 
   const handleCategoryImageUpload = async (
     catId: string,
-    file: File | undefined
+    file: File | undefined,
+    kind: "cover" | "currency" = "cover"
   ) => {
     if (!file) return;
     try {
-      const webp = await convertImageToWebP(file, 600, 0.88);
+      const webp = await convertImageToWebP(
+        file,
+        kind === "currency" ? 320 : 600,
+        0.88
+      );
       const next = sortCategoriesForDisplay(
         categories.map((c) =>
-          c.id === catId ? { ...c, image: webp.dataUrl } : c
+          c.id === catId
+            ? kind === "currency"
+              ? { ...c, currencyImage: webp.dataUrl }
+              : { ...c, image: webp.dataUrl }
+            : c
         )
       );
       updateCategories(next, true);
-      showNotice("Category cover updated.", "info");
+      showNotice(
+        kind === "currency"
+          ? "Currency image updated."
+          : "Game cover image updated.",
+        "info"
+      );
     } catch {
-      showNotice("Could not process category cover image.", "danger");
+      showNotice("Could not process image.", "danger");
     }
+  };
+
+  const handleClearCategoryImage = (
+    catId: string,
+    kind: "cover" | "currency"
+  ) => {
+    const next = sortCategoriesForDisplay(
+      categories.map((c) =>
+        c.id === catId
+          ? kind === "currency"
+            ? { ...c, currencyImage: undefined }
+            : { ...c, image: undefined }
+          : c
+      )
+    );
+    updateCategories(next, true);
+    showNotice(
+      kind === "currency"
+        ? "Currency image cleared."
+        : "Game cover reset.",
+      "info"
+    );
   };
 
   const orderedAdminCategories = sortCategoriesForDisplay(categories);
@@ -1698,15 +1734,16 @@ export function AdminDashboard() {
                     return (
                       <div
                         key={cat.id}
-                        className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3 py-2.5 text-xs"
                       >
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           <span className="w-5 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
                             {idx + 1}
                           </span>
+                          {/* Game cover thumbnail */}
                           <label
-                            title={`Upload custom game cover for ${cat.name}`}
-                            className="relative h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-deep)] hover:border-[var(--accent)]"
+                            title={`Upload game cover image for ${cat.name}`}
+                            className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-deep)] hover:border-[var(--accent)]"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -1721,28 +1758,107 @@ export function AdminDashboard() {
                               onChange={(e) => {
                                 void handleCategoryImageUpload(
                                   cat.id,
-                                  e.target.files?.[0]
+                                  e.target.files?.[0],
+                                  "cover"
                                 );
                                 e.target.value = "";
                               }}
                             />
                           </label>
-                          <span className="text-[var(--text-primary)] truncate">
-                            {cat.name}
-                          </span>
-                          <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-                            ({count})
-                          </span>
-                          {cat.featured && !isOther && (
-                            <span className="rounded border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-ink)]">
-                              Pinned
-                            </span>
-                          )}
-                          {isOther && (
-                            <span className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
-                              Game without any categories are shown here
-                            </span>
-                          )}
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-medium text-[var(--text-primary)] truncate">
+                                {cat.name}
+                              </span>
+                              <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                                ({count})
+                              </span>
+                              {cat.featured && !isOther && (
+                                <span className="rounded border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-ink)]">
+                                  Pinned
+                                </span>
+                              )}
+                              {isOther && (
+                                <span className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                  Game without any categories are shown here
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-2">
+                              <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]">
+                                <UploadSimpleIcon size={11} />
+                                {cat.image ? "Change game image" : "Set game image"}
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="sr-only"
+                                  onChange={(e) => {
+                                    void handleCategoryImageUpload(
+                                      cat.id,
+                                      e.target.files?.[0],
+                                      "cover"
+                                    );
+                                    e.target.value = "";
+                                  }}
+                                />
+                              </label>
+                              {cat.image && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleClearCategoryImage(cat.id, "cover")
+                                  }
+                                  title="Reset game image"
+                                  className="text-[10px] text-[var(--text-muted)] hover:text-[#e5484d]"
+                                >
+                                  Reset
+                                </button>
+                              )}
+
+                              <span className="text-[var(--border-strong)]">|</span>
+
+                              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]">
+                                {cat.currencyImage ? (
+                                  /* eslint-disable-next-line @next/next/no-img-element */
+                                  <img
+                                    src={resolveCmsMediaUrl(cat.currencyImage)}
+                                    alt={`${cat.name} currency`}
+                                    className="h-3.5 w-3.5 rounded-sm object-cover"
+                                  />
+                                ) : (
+                                  <UploadSimpleIcon size={11} />
+                                )}
+                                {cat.currencyImage
+                                  ? "Change currency image"
+                                  : "Set currency image"}
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="sr-only"
+                                  onChange={(e) => {
+                                    void handleCategoryImageUpload(
+                                      cat.id,
+                                      e.target.files?.[0],
+                                      "currency"
+                                    );
+                                    e.target.value = "";
+                                  }}
+                                />
+                              </label>
+                              {cat.currencyImage && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleClearCategoryImage(cat.id, "currency")
+                                  }
+                                  title="Clear currency image"
+                                  className="text-[10px] text-[var(--text-muted)] hover:text-[#e5484d]"
+                                >
+                                  Clear
+                                </button>
+                              )}
+                            </div>
+                          </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           {!isOther && (
