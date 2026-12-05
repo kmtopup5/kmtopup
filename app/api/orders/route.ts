@@ -1,13 +1,20 @@
 import fs from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
+import { DEFAULT_STOREFRONT_ORDERS } from "@/lib/catalog";
 import { getSessionUser } from "@/lib/serverAuth";
 import {
   commitFileToServerGitHub,
   getServerCmsStatus,
   readCmsJsonFile,
 } from "@/lib/serverGithub";
-import type { GmailDeliveryStatus, Order, OrderStatus } from "@/lib/types";
+import type {
+  GmailDeliveryStatus,
+  Order,
+  OrderStatus,
+  PublicStoreConfig,
+  StorefrontOrderItem,
+} from "@/lib/types";
 
 const ORDERS_REPO_PATH = "config/orders.json";
 const ORDERS_LOCAL_PATH = path.join(process.cwd(), "config", "orders.json");
@@ -284,6 +291,7 @@ export async function PATCH(request: Request) {
       status?: OrderStatus;
       statusNote?: string;
       gmailDeliveryStatus?: GmailDeliveryStatus;
+      autoAddToStorefront?: boolean;
     };
 
     const id = body.id?.trim() || "";
@@ -341,10 +349,69 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: saved.error }, { status: 500 });
     }
 
+    // If Auto-add completed orders is enabled, prepend this completed order to storefrontLatestOrders
+    let storefrontLatestOrders: StorefrontOrderItem[] | undefined;
+    if (nextStatus === "completed" && target.status !== "completed") {
+      try {
+        const cfgRes = await readCmsJsonFile<Partial<PublicStoreConfig>>(
+          "public/data/store-config.json"
+        );
+        const cfgData = cfgRes.data;
+        const autoEnabled = Boolean(
+          cfgData?.autoAddCompletedOrders ?? body.autoAddToStorefront
+        );
+
+        if (cfgData && autoEnabled) {
+          const existingList = Array.isArray(cfgData.storefrontLatestOrders)
+            ? cfgData.storefrontLatestOrders
+            : DEFAULT_STOREFRONT_ORDERS;
+          const cleanedName = updatedOrder.customerName.trim();
+          const initial = cleanedName ? cleanedName[0].toUpperCase() : "C";
+          const newEntry: StorefrontOrderItem = {
+            id: updatedOrder.id,
+            customerInitial: initial,
+            packageName: updatedOrder.packageName,
+            amountNpr: updatedOrder.amountNpr,
+            timeLabel: "Just now",
+          };
+          const nextStorefrontOrders = [
+            newEntry,
+            ...existingList.filter((item) => item.id !== updatedOrder.id),
+          ].slice(0, 12);
+
+          const nextCfg = {
+            ...cfgData,
+            storefrontLatestOrders: nextStorefrontOrders,
+          };
+          const cfgText = `${JSON.stringify(nextCfg, null, 2)}\n`;
+          try {
+            await fs.writeFile(
+              path.join(process.cwd(), "public", "data", "store-config.json"),
+              cfgText,
+              "utf8"
+            );
+          } catch {
+            // read-only serverless fs
+          }
+          if (getServerCmsStatus().configured) {
+            await commitFileToServerGitHub(
+              "public/data/store-config.json",
+              Buffer.from(cfgText, "utf8").toString("base64"),
+              `storefront(${user.email}): auto-add completed order ${updatedOrder.id}`
+            );
+          }
+          storefrontLatestOrders = nextStorefrontOrders;
+        }
+      } catch {
+        // non-fatal: order status update still succeeded
+      }
+    }
+
     return NextResponse.json({
       ok: true,
       order: updatedOrder,
       orders: updatedList,
+      storefrontLatestOrders,
       syncedToGitHub: saved.syncedToGitHub,
     });
   } catch (err) {

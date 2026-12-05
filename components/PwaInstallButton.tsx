@@ -18,13 +18,15 @@ interface BeforeInstallPromptEvent extends Event {
 
 interface PwaInstallButtonProps {
   brandName?: string;
-  variant?: "banner" | "compact";
+  variant?: "banner" | "compact" | "sidebar";
+  buttonLabel?: string;
   className?: string;
 }
 
 export function PwaInstallButton({
   brandName = "KM TopUp",
   variant = "banner",
+  buttonLabel,
   className = "",
 }: PwaInstallButtonProps) {
   const [deferredPrompt, setDeferredPrompt] =
@@ -105,7 +107,19 @@ export function PwaInstallButton({
 
   return (
     <>
-      {variant === "compact" ? (
+      {variant === "sidebar" ? (
+        <button
+          type="button"
+          onClick={() => void handleInstallClick()}
+          disabled={installing}
+          className={`w-full inline-flex h-9 items-center justify-center gap-2 theme-control border border-[var(--accent)]/40 bg-[var(--accent)]/12 px-3 text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent)]/20 active:scale-[0.98] disabled:opacity-60 ${className}`}
+        >
+          <DownloadSimpleIcon size={14} weight="bold" className="shrink-0" />
+          <span className="truncate">
+            {installing ? "Opening..." : buttonLabel || "Install Admin App"}
+          </span>
+        </button>
+      ) : variant === "compact" ? (
         <button
           type="button"
           onClick={() => void handleInstallClick()}
@@ -117,7 +131,7 @@ export function PwaInstallButton({
             weight="bold"
             className="text-[var(--accent)] shrink-0"
           />
-          <span className="truncate">Install App</span>
+          <span className="truncate">{buttonLabel || "Install App"}</span>
         </button>
       ) : (
         <div

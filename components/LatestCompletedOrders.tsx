@@ -9,6 +9,7 @@ import type { Order, StorefrontOrderItem } from "@/lib/types";
 interface LatestCompletedOrdersProps {
   orders: Order[];
   storefrontOrders?: StorefrontOrderItem[];
+  autoIncludeCompleted?: boolean;
   nowMs: number | null;
   limit?: number;
   compact?: boolean;
@@ -33,6 +34,7 @@ const AVATAR_TONES = [
 export function LatestCompletedOrders({
   orders,
   storefrontOrders,
+  autoIncludeCompleted = false,
   nowMs,
   limit = 8,
   compact = false,
@@ -41,6 +43,10 @@ export function LatestCompletedOrders({
     const curated = Array.isArray(storefrontOrders)
       ? storefrontOrders
       : DEFAULT_STOREFRONT_ORDERS;
+
+    if (!autoIncludeCompleted) {
+      return curated.slice(0, limit);
+    }
 
     const existingIds = new Set(curated.map((item) => item.id));
     const realCompleted: StorefrontOrderItem[] = orders
@@ -54,8 +60,8 @@ export function LatestCompletedOrders({
         timeLabel: formatRelativeTime(o.updatedAt, nowMs),
       }));
 
-    return [...curated, ...realCompleted].slice(0, limit);
-  }, [orders, storefrontOrders, nowMs, limit]);
+    return [...realCompleted, ...curated].slice(0, limit);
+  }, [orders, storefrontOrders, autoIncludeCompleted, nowMs, limit]);
 
   if (displayItems.length === 0) return null;
 

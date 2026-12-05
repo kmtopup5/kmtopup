@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "KM TopUp — Game Currency & Subscriptions Nepal",
     short_name: "KM TopUp",
     description:

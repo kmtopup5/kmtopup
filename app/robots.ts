@@ -23,6 +23,7 @@ export default function robots(): MetadataRoute.Robots {
           "/api/team",
           "/api/orders",
           "/api/cms/publish",
+          "/api/cms/admin-manifest",
         ],
       },
     ],

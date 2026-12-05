@@ -50,6 +50,7 @@ import { AdminPromotionsSection } from "@/components/AdminPromotionsSection";
 import { AdminSocialLinksManager } from "@/components/AdminSocialLinksManager";
 import { AdminTeamSection } from "@/components/AdminTeamSection";
 import { BrandMark } from "@/components/BrandMark";
+import { PwaInstallButton } from "@/components/PwaInstallButton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useStore } from "@/components/StoreProvider";
 import {
@@ -273,6 +274,25 @@ export function AdminDashboard() {
       setLoadingTeam(false);
     }
   }, [refreshSession]);
+
+  // Ensure this route advertises the dedicated Admin PWA manifest even after client-side navigation
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const existing = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    const prevHref = existing?.getAttribute("href") || "/manifest.webmanifest";
+    if (existing) {
+      existing.href = "/api/cms/admin-manifest";
+    } else {
+      const el = document.createElement("link");
+      el.rel = "manifest";
+      el.href = "/api/cms/admin-manifest";
+      document.head.appendChild(el);
+    }
+    return () => {
+      const cur = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+      if (cur) cur.href = prevHref;
+    };
+  }, []);
 
   // Periodically verify the active admin session and pull fresh customer orders
   // so password changes kick other devices and new orders appear live.
@@ -1231,6 +1251,12 @@ export function AdminDashboard() {
 
       {/* Sidebar Footer */}
       <div className="border-t border-[var(--border-hairline)] p-3 space-y-2">
+        <PwaInstallButton
+          variant="sidebar"
+          brandName={`${settings.brandName || "KM TopUp"} Admin`}
+          buttonLabel="Install Admin App"
+        />
+
         <div className="theme-control border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-2.5">
           <div className="flex items-center justify-between gap-2">
             <p className="truncate text-xs font-medium text-[var(--text-primary)]">

@@ -1290,6 +1290,7 @@ export function Storefront() {
           <LatestCompletedOrders
             orders={orders}
             storefrontOrders={settings.storefrontLatestOrders}
+            autoIncludeCompleted={Boolean(settings.autoAddCompletedOrders)}
             nowMs={nowMs}
           />
 

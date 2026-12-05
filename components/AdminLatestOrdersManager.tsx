@@ -101,6 +101,8 @@ export function AdminLatestOrdersManager({
     (o) => !items.some((i) => i.id === o.id)
   );
 
+  const autoAddEnabled = Boolean(settings.autoAddCompletedOrders);
+
   return (
     <div className="theme-inner border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -116,6 +118,63 @@ export function AdminLatestOrdersManager({
             Load sample orders
           </button>
         )}
+      </div>
+
+      {/* Auto vs Manual completed order publishing toggle */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 theme-inner border border-[var(--border-hairline)] bg-[var(--bg-page)] px-3.5 py-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-[var(--text-primary)]">
+            Completed orders feed:{" "}
+            <span
+              className={
+                autoAddEnabled
+                  ? "text-[#4cc38a]"
+                  : "text-[var(--text-secondary)]"
+              }
+            >
+              {autoAddEnabled ? "Automatic" : "Manual"}
+            </span>
+          </p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+            {autoAddEnabled
+              ? "Auto mode is ON — whenever you mark an order as Completed, it is automatically added to the top of the storefront Latest Orders list (click Save changes after toggling)."
+              : "Manual mode is ON — completed orders stay in Admin only until you manually add, edit, or arrange them below."}
+          </p>
+        </div>
+        <div className="inline-flex shrink-0 self-start sm:self-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() =>
+              onChange({
+                ...settings,
+                autoAddCompletedOrders: true,
+              })
+            }
+            className={`rounded-md px-3 py-1 font-medium transition-colors ${
+              autoAddEnabled
+                ? "bg-[#4cc38a]/20 text-[#4cc38a]"
+                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            Auto
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              onChange({
+                ...settings,
+                autoAddCompletedOrders: false,
+              })
+            }
+            className={`rounded-md px-3 py-1 font-medium transition-colors ${
+              !autoAddEnabled
+                ? "bg-[var(--bg-raised)] text-[var(--text-primary)]"
+                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            Manual
+          </button>
+        </div>
       </div>
 
       {/* Add Storefront Display Order Row */}

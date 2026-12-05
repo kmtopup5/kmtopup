@@ -60,6 +60,7 @@ import type {
   PublicStoreConfig,
   ServerCmsStatus,
   SessionUser,
+  StorefrontOrderItem,
   StoreSettings,
   ThemeFont,
   TopUpPackage,
@@ -480,20 +481,46 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (orderId: string, status: OrderStatus, note?: string) => {
       const updated = updateStoredOrderStatus(orderId, status, note);
       syncFromStorage();
+      const autoAddToStorefront = Boolean(getSettings().autoAddCompletedOrders);
       void fetch("/api/orders", {
         method: "PATCH",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: orderId, status, statusNote: note }),
+        body: JSON.stringify({
+          id: orderId,
+          status,
+          statusNote: note,
+          autoAddToStorefront,
+        }),
       })
         .then(async (res) => {
           if (!res.ok) return;
           const data = (await res.json().catch(() => null)) as {
             orders?: Order[];
+            storefrontLatestOrders?: StorefrontOrderItem[];
           } | null;
           if (data?.orders) {
             saveStoredOrders(data.orders);
             setOrders(data.orders);
+          }
+          if (Array.isArray(data?.storefrontLatestOrders)) {
+            const currentSettings = getSettings();
+            const mergedSettings: StoreSettings = {
+              ...currentSettings,
+              storefrontLatestOrders: data.storefrontLatestOrders,
+            };
+            saveStoredSettings(mergedSettings, false);
+            setSettings(mergedSettings);
+            const baseline = getSavedSnapshot();
+            if (baseline) {
+              saveSavedSnapshot({
+                ...baseline,
+                settings: {
+                  ...baseline.settings,
+                  storefrontLatestOrders: data.storefrontLatestOrders,
+                },
+              });
+            }
           }
         })
         .catch(() => {

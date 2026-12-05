@@ -277,6 +277,7 @@ export interface StoreSettings {
   youtubeUrl: string;
   socialLinks?: SocialLinkItem[];
   storefrontLatestOrders?: StorefrontOrderItem[];
+  autoAddCompletedOrders?: boolean;
   supportHours: string;
   orderGmail: string;
   optionalEmails: string;

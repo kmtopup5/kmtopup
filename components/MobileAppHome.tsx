@@ -463,6 +463,7 @@ export function MobileAppHome({
             <LatestCompletedOrders
               orders={orders}
               storefrontOrders={settings.storefrontLatestOrders}
+              autoIncludeCompleted={Boolean(settings.autoAddCompletedOrders)}
               nowMs={nowMs}
               limit={6}
               compact
