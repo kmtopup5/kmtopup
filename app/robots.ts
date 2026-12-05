@@ -17,7 +17,13 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/api/cms/icon", "/api/cms/og", "/api/cms/media"],
-        disallow: ["/ad-min", "/api/auth", "/api/team", "/api/cms/publish"],
+        disallow: [
+          "/ad-min",
+          "/api/auth",
+          "/api/team",
+          "/api/orders",
+          "/api/cms/publish",
+        ],
       },
     ],
     sitemap: `${origin}/sitemap.xml`,

@@ -150,6 +150,7 @@ export function AdminDashboard() {
     loginAdmin,
     logoutAdmin,
     refreshSession,
+    refreshOrders,
     setOrderStatus,
     removeOrder,
     updateSettings,
@@ -184,6 +185,7 @@ export function AdminDashboard() {
   // Orders filtering state
   const [statusFilter, setStatusFilter] = useState<OrderFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [refreshingOrders, setRefreshingOrders] = useState(false);
   const [rejectTarget, setRejectTarget] = useState<Order | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [copiedUid, setCopiedUid] = useState("");
@@ -272,27 +274,28 @@ export function AdminDashboard() {
     }
   }, [refreshSession]);
 
-  // Periodically verify the active admin session so password/email changes or
-  // account removal on another device immediately sign out this browser too.
+  // Periodically verify the active admin session and pull fresh customer orders
+  // so password changes kick other devices and new orders appear live.
   useEffect(() => {
     if (!sessionUser) return;
 
-    const checkSession = () => {
+    const checkSessionAndOrders = () => {
       if (document.visibilityState === "visible") {
         void refreshSession();
+        void refreshOrders();
       }
     };
 
-    const intervalId = window.setInterval(checkSession, 20000);
-    window.addEventListener("focus", checkSession);
-    document.addEventListener("visibilitychange", checkSession);
+    const intervalId = window.setInterval(checkSessionAndOrders, 20000);
+    window.addEventListener("focus", checkSessionAndOrders);
+    document.addEventListener("visibilitychange", checkSessionAndOrders);
 
     return () => {
       window.clearInterval(intervalId);
-      window.removeEventListener("focus", checkSession);
-      document.removeEventListener("visibilitychange", checkSession);
+      window.removeEventListener("focus", checkSessionAndOrders);
+      document.removeEventListener("visibilitychange", checkSessionAndOrders);
     };
-  }, [sessionUser, refreshSession]);
+  }, [sessionUser, refreshSession, refreshOrders]);
 
   const promoStats = useMemo(
     () => getPromotionStats(promotions, nowMs),
@@ -1430,7 +1433,7 @@ export function AdminDashboard() {
                   />
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {(
                     [
                       { key: "all", label: "All" },
@@ -1452,6 +1455,24 @@ export function AdminDashboard() {
                       {pill.label}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    disabled={refreshingOrders}
+                    onClick={async () => {
+                      setRefreshingOrders(true);
+                      try {
+                        await refreshOrders();
+                      } finally {
+                        setRefreshingOrders(false);
+                      }
+                    }}
+                    className="inline-flex h-8 items-center gap-1.5 theme-control border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] disabled:opacity-60"
+                  >
+                    {refreshingOrders && (
+                      <SpinnerGapIcon size={12} className="animate-spin" />
+                    )}
+                    Refresh
+                  </button>
                 </div>
               </div>
 

@@ -38,6 +38,7 @@ import {
   markAllNotificationsRead as markStoredNotificationsRead,
   markRemoteSyncedNow,
   saveCategories as saveStoredCategories,
+  saveOrders as saveStoredOrders,
   savePackages as saveStoredPackages,
   savePromotions as saveStoredPromotions,
   saveSavedSnapshot,
@@ -121,6 +122,7 @@ interface StoreContextValue {
   ) => Promise<{ ok: boolean; error?: string }>;
   logoutAdmin: () => Promise<void>;
   refreshSession: () => Promise<void>;
+  refreshOrders: () => Promise<void>;
   importBackup: (raw: string) => { ok: boolean; error?: string };
 }
 
@@ -293,6 +295,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [syncFromStorage]
   );
 
+  const refreshOrders = useCallback(async () => {
+    try {
+      const res = await fetch("/api/orders", {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as { orders?: Order[] };
+      if (Array.isArray(data.orders)) {
+        saveStoredOrders(data.orders);
+        setOrders(data.orders);
+      }
+    } catch {
+      // ignore transient network errors
+    }
+  }, []);
+
   const sessionUserRef = useRef<SessionUser | null>(null);
   const refreshSession = useCallback(async () => {
     try {
@@ -313,6 +332,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         sessionUserRef.current = authedUser;
         setSessionUser(authedUser);
         setCmsStatus(status);
+        if (authedUser) {
+          void refreshOrders();
+        }
         if (wasSignedIn && !authedUser && data.kicked) {
           toast.danger("Session ended", {
             description:
@@ -331,7 +353,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setAuthChecked(true);
     }
-  }, []);
+  }, [refreshOrders]);
 
   // Initial hydration: read live GitHub/local CMS JSON via /api/cms/data
   useEffect(() => {
@@ -440,6 +462,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (input: CreateOrderInput) => {
       const result = createStoredOrder(input);
       syncFromStorage();
+      // Persist order to server/GitHub so it shows up in Admin Panel on all devices
+      void fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(result.order),
+        keepalive: true,
+      }).catch(() => {
+        // non-blocking; local order and Gmail receipt still proceed
+      });
       return result;
     },
     [syncFromStorage]
@@ -449,6 +480,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (orderId: string, status: OrderStatus, note?: string) => {
       const updated = updateStoredOrderStatus(orderId, status, note);
       syncFromStorage();
+      void fetch("/api/orders", {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: orderId, status, statusNote: note }),
+      })
+        .then(async (res) => {
+          if (!res.ok) return;
+          const data = (await res.json().catch(() => null)) as {
+            orders?: Order[];
+          } | null;
+          if (data?.orders) {
+            saveStoredOrders(data.orders);
+            setOrders(data.orders);
+          }
+        })
+        .catch(() => {
+          // ignore network errors
+        });
       return updated;
     },
     [syncFromStorage]
@@ -467,6 +517,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (orderId: string) => {
       deleteStoredOrder(orderId);
       syncFromStorage();
+      void fetch("/api/orders", {
+        method: "DELETE",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: orderId }),
+      })
+        .then(async (res) => {
+          if (!res.ok) return;
+          const data = (await res.json().catch(() => null)) as {
+            orders?: Order[];
+          } | null;
+          if (data?.orders) {
+            saveStoredOrders(data.orders);
+            setOrders(data.orders);
+          }
+        })
+        .catch(() => {
+          // ignore network errors
+        });
     },
     [syncFromStorage]
   );
@@ -632,11 +701,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setSessionUser(data.user);
       setCmsStatus(data.cmsStatus || null);
       setAuthChecked(true);
+      void refreshOrders();
       return { ok: true };
     } catch {
       return { ok: false, error: "Could not reach authentication server." };
     }
-  }, []);
+  }, [refreshOrders]);
 
   const logoutAdmin = useCallback(async () => {
     try {
@@ -700,6 +770,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       loginAdmin,
       logoutAdmin,
       refreshSession,
+      refreshOrders,
       importBackup,
     }),
     [
@@ -736,6 +807,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       loginAdmin,
       logoutAdmin,
       refreshSession,
+      refreshOrders,
       importBackup,
     ]
   );

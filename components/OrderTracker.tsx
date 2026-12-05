@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CheckIcon,
   MagnifyingGlassIcon,
@@ -31,6 +31,7 @@ export function OrderTracker({
   const [inputValue, setInputValue] = useState(externalOrderId);
   const [notFoundQuery, setNotFoundQuery] = useState("");
   const [lastExternal, setLastExternal] = useState(externalOrderId);
+  const [remoteOrders, setRemoteOrders] = useState<Record<string, Order>>({});
 
   if (externalOrderId !== lastExternal) {
     setLastExternal(externalOrderId);
@@ -40,27 +41,82 @@ export function OrderTracker({
     }
   }
 
+  // Pull fresh live statuses for this customer's orders from /api/orders
+  useEffect(() => {
+    const idsToFetch = new Set<string>(myOrderIds);
+    if (externalOrderId.trim()) idsToFetch.add(externalOrderId.trim());
+    if (idsToFetch.size === 0) return;
+
+    let active = true;
+    const query = Array.from(idsToFetch).slice(0, 15).join(",");
+    fetch(`/api/orders?ids=${encodeURIComponent(query)}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { orders?: Order[] } | null) => {
+        if (!active || !Array.isArray(data?.orders)) return;
+        const map: Record<string, Order> = {};
+        for (const item of data.orders) {
+          map[item.id.toLowerCase()] = item;
+        }
+        setRemoteOrders((prev) => ({ ...prev, ...map }));
+      })
+      .catch(() => {
+        // fallback to local order snapshot
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [myOrderIds, externalOrderId]);
+
+  const resolveOrder = (id: string): Order | undefined => {
+    const key = id.trim().toLowerCase();
+    return (
+      remoteOrders[key] ||
+      orders.find((o) => o.id.toLowerCase() === key)
+    );
+  };
+
   const myOrders: Order[] = myOrderIds
-    .map((id) => orders.find((o) => o.id === id))
+    .map((id) => resolveOrder(id))
     .filter((o): o is Order => Boolean(o));
 
   const trackedOrder: Order | undefined = externalOrderId
-    ? myOrders.find(
-        (o) => o.id.toLowerCase() === externalOrderId.trim().toLowerCase()
-      )
+    ? resolveOrder(externalOrderId)
     : undefined;
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = inputValue.trim();
     if (!cleaned) return;
-    const match = myOrders.find(
-      (o) => o.id.toLowerCase() === cleaned.toLowerCase()
-    );
-    if (match) {
-      onSelectOrderId?.(match.id);
+    const localMatch = resolveOrder(cleaned);
+    if (localMatch) {
+      onSelectOrderId?.(localMatch.id);
       setNotFoundQuery("");
-    } else {
+    }
+
+    try {
+      const res = await fetch(
+        `/api/orders?id=${encodeURIComponent(cleaned)}`,
+        { cache: "no-store" }
+      );
+      if (res.ok) {
+        const data = (await res.json()) as { orders?: Order[] };
+        const found = data.orders?.[0];
+        if (found) {
+          setRemoteOrders((prev) => ({
+            ...prev,
+            [found.id.toLowerCase()]: found,
+          }));
+          onSelectOrderId?.(found.id);
+          setNotFoundQuery("");
+          return;
+        }
+      }
+    } catch {
+      // fall through to local match check
+    }
+
+    if (!localMatch) {
       onSelectOrderId?.("");
       setNotFoundQuery(cleaned);
     }
