@@ -1,5 +1,15 @@
 [
   {
+    "id": "ff-100",
+    "name": " 115 💎 ",
+    "diamonds": 100,
+    "category": "free-fire-diamonds",
+    "priceNpr": 99,
+    "deliveryTime": "5–10 mins",
+    "inStock": true,
+    "image": "/images/products/115-mx8wzkdf.webp"
+  },
+  {
     "id": "prod-mx9ia7i4",
     "name": "50 💎",
     "diamonds": 50,
@@ -18,16 +28,6 @@
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/25-mx9jkq5p.webp"
-  },
-  {
-    "id": "ff-100",
-    "name": " 115 💎 ",
-    "diamonds": 100,
-    "category": "free-fire-diamonds",
-    "priceNpr": 99,
-    "deliveryTime": "5–10 mins",
-    "inStock": true,
-    "image": "/images/products/115-mx8wzkdf.webp"
   },
   {
     "id": "ff-310",
