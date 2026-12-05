@@ -16,16 +16,22 @@
     "screenshotFileName": "file-000000009d7882099d333acc782e5f00.jpg",
     "gmailDeliveryStatus": "sending",
     "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "pending",
+    "status": "processing",
     "createdAt": "2026-12-05T06:50:57.744Z",
-    "updatedAt": "2026-12-05T06:50:57.966Z",
+    "updatedAt": "2026-12-05T06:51:22.675Z",
     "statusHistory": [
       {
         "status": "pending",
         "note": "Order received and awaiting manual verification.",
         "timestamp": "2026-12-05T06:50:57.744Z"
+      },
+      {
+        "status": "processing",
+        "note": "Payment verified and approved. Crediting top-up now.",
+        "timestamp": "2026-12-05T06:51:22.675Z"
       }
-    ]
+    ],
+    "statusNote": "Payment verified and approved. Crediting top-up now."
   },
   {
     "id": "KMT-261205-6695",
