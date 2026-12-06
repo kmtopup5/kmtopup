@@ -73,40 +73,6 @@
     "statusNote": "Payment verified and approved. Crediting top-up now."
   },
   {
-    "id": "KMT-261206-3153",
-    "packageId": "pass-weekly",
-    "packageName": "Weekly Membership",
-    "category": "passes-memberships",
-    "quantity": 1,
-    "amountNpr": 195,
-    "playerUid": "99949444",
-    "playerIgn": "Bnsns",
-    "identifierLabel": "Free Fire Player ID",
-    "customerName": "Bbabab",
-    "whatsapp": "98404848848",
-    "paymentMethod": "fonepay_qr",
-    "transactionRef": "999383",
-    "screenshotFileName": "img-20261205-wa0038.jpg",
-    "gmailDeliveryStatus": "sending",
-    "gmailRecipient": "kmtopup5@gmail.com.mohonbudha35@gmail.com",
-    "status": "processing",
-    "createdAt": "2026-12-06T08:16:48.801Z",
-    "updatedAt": "2026-12-06T08:26:54.917Z",
-    "statusHistory": [
-      {
-        "status": "pending",
-        "note": "Order received and awaiting manual verification.",
-        "timestamp": "2026-12-06T08:16:48.801Z"
-      },
-      {
-        "status": "processing",
-        "note": "Payment verified and approved. Crediting top-up now.",
-        "timestamp": "2026-12-06T08:26:54.917Z"
-      }
-    ],
-    "statusNote": "Payment verified and approved. Crediting top-up now."
-  },
-  {
     "id": "KMT-261206-7745",
     "packageId": "prod-mx9id13p",
     "packageName": "25💎",
