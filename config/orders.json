@@ -77,39 +77,6 @@
     "statusNote": "25💎 delivered to 3006880426."
   },
   {
-    "id": "KMT-261206-3468",
-    "packageId": "prod-mx9jzro5",
-    "packageName": "2000 BDT",
-    "category": "unipin-gift-card",
-    "quantity": 1,
-    "amountNpr": 2370,
-    "playerUid": "mohonbudha35@gmail.com",
-    "identifierLabel": "Account / Game ID",
-    "customerName": "Mohana",
-    "whatsapp": "98439889494",
-    "paymentMethod": "fonepay_qr",
-    "transactionRef": "44491002",
-    "screenshotFileName": "1000009714.jpg",
-    "gmailDeliveryStatus": "sending",
-    "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "processing",
-    "createdAt": "2026-12-06T11:32:51.314Z",
-    "updatedAt": "2026-12-06T14:06:34.445Z",
-    "statusHistory": [
-      {
-        "status": "pending",
-        "note": "Order received and awaiting manual verification.",
-        "timestamp": "2026-12-06T11:32:51.314Z"
-      },
-      {
-        "status": "processing",
-        "note": "Payment verified and approved. Crediting top-up now.",
-        "timestamp": "2026-12-06T14:06:34.445Z"
-      }
-    ],
-    "statusNote": "Payment verified and approved. Crediting top-up now."
-  },
-  {
     "id": "KMT-261206-2435",
     "packageId": "pass-weekly",
     "packageName": "Weekly Membership",
