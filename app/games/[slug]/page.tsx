@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { CategoryPageClient } from "@/components/CategoryPageClient";
 import { JsonLd } from "@/components/JsonLd";
 import { NotFoundView } from "@/components/NotFoundView";
@@ -17,6 +17,7 @@ import {
   absoluteUrl,
   buildCategoryPageSchemas,
   buildCategorySeoSummary,
+  findCategoryBySlug,
   getSiteOrigin,
 } from "@/lib/seo";
 import { readCmsJsonFile } from "@/lib/serverGithub";
@@ -71,7 +72,8 @@ export async function generateMetadata({
     };
   }
 
-  const category = categories.find((c) => c.id === decodedSlug);
+  const matched = findCategoryBySlug(categories, decodedSlug);
+  const category = matched?.category;
   const items = category
     ? packages.filter((p) => p.category === category.id)
     : [];
@@ -131,7 +133,12 @@ async function CategoryGate({
     return <NotFoundView isKillSwitch />;
   }
 
-  const category = categories.find((c) => c.id === decodedSlug);
+  const matched = findCategoryBySlug(categories, decodedSlug);
+  if (matched && !matched.isExact) {
+    permanentRedirect(`/games/${encodeURIComponent(matched.category.id)}`);
+  }
+
+  const category = matched?.category;
   const items = category
     ? packages.filter((p) => p.category === category.id)
     : [];

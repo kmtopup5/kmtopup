@@ -69,6 +69,13 @@ export function CategoryPageClient({
             {brandName}
           </Link>
           <span aria-hidden="true">/</span>
+          <Link
+            href="/games"
+            className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            Games
+          </Link>
+          <span aria-hidden="true">/</span>
           <span className="text-[var(--text-primary)] font-medium">
             {cleanCatName}
           </span>

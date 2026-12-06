@@ -30,6 +30,68 @@ export function absoluteUrl(pathOrUrl: string): string {
   return `${origin}${trimmed.startsWith("/") ? trimmed : `/${trimmed}`}`;
 }
 
+function compactSlug(raw: string): string {
+  return raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+const KNOWN_CATEGORY_ALIASES: Record<string, string[]> = {
+  "free-fire-diamonds": ["freefire", "ff", "ffdiamonds", "freefirediamonds"],
+  "passes-memberships": ["passes", "membership", "memberships", "levelup", "leveluppass"],
+  "pubg-uc": ["pubg", "pubgmobile", "pubguc", "pubgmobileuc", "bgmi"],
+  "mobile-legends": ["mlbb", "mobilelegends", "ml", "mobilelegendsdiamonds"],
+  subscriptions: ["sub", "subs", "ott", "netflix", "spotify"],
+  "unipin-gift-card": ["unipin", "unipingiftcard", "unipinvoucher"],
+  valorant: ["val", "valorantvp", "vp"],
+};
+
+/**
+ * Finds a category by its canonical ID or common shorthand/normalized slug
+ * (e.g. "freefire" -> "free-fire-diamonds", "pubg" -> "pubg-uc", or any
+ * newly created admin category matched by compact ID or name).
+ */
+export function findCategoryBySlug(
+  categories: ProductCategory[],
+  rawSlug: string
+): { category: ProductCategory; isExact: boolean } | null {
+  const cleaned = rawSlug.trim().toLowerCase();
+  if (!cleaned) return null;
+
+  // 1. Exact canonical ID match
+  const exact = categories.find((c) => c.id.trim().toLowerCase() === cleaned);
+  if (exact) return { category: exact, isExact: true };
+
+  const targetCompact = compactSlug(cleaned);
+  if (!targetCompact) return null;
+
+  // 2. Known shorthand aliases (e.g. /games/freefire, /games/pubg, /games/mlbb)
+  for (const cat of categories) {
+    const aliases = KNOWN_CATEGORY_ALIASES[cat.id.trim().toLowerCase()];
+    if (aliases && aliases.includes(targetCompact)) {
+      return { category: cat, isExact: false };
+    }
+  }
+
+  // 3. Exact compact match on any admin-created category ID or Name
+  const compactMatch = categories.find(
+    (c) =>
+      compactSlug(c.id) === targetCompact ||
+      compactSlug(c.name) === targetCompact
+  );
+  if (compactMatch) return { category: compactMatch, isExact: false };
+
+  // 4. Prefix match for natural shorthands (min 4 chars, e.g. "clash" -> "clash-of-clans")
+  if (targetCompact.length >= 4) {
+    const prefixMatch = categories.find(
+      (c) =>
+        compactSlug(c.id).startsWith(targetCompact) ||
+        compactSlug(c.name).startsWith(targetCompact)
+    );
+    if (prefixMatch) return { category: prefixMatch, isExact: false };
+  }
+
+  return null;
+}
+
 export const STORE_FAQ_ITEMS = [
   {
     q: "How long does top-up delivery take?",
@@ -341,6 +403,12 @@ export function buildCategoryPageSchemas(
       {
         "@type": "ListItem",
         position: 2,
+        name: "Games",
+        item: `${origin}/games`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
         name: cleanCatName,
         item: pageUrl,
       },
@@ -409,4 +477,50 @@ export function buildCategoryPageSchemas(
   };
 
   return [breadcrumb, collectionPage, itemList];
+}
+
+export function buildGamesIndexSchemas(
+  categories: ProductCategory[],
+  packages: TopUpPackage[],
+  config?: Partial<PublicStoreConfig> | null
+) {
+  const origin = getSiteOrigin();
+  const brandName = config?.brandName?.trim() || "KM TOPUP";
+  const pageUrl = `${origin}/games`;
+
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: brandName,
+        item: `${origin}/`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Games",
+        item: pageUrl,
+      },
+    ],
+  };
+
+  const collectionPage = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: `All Games & Top-Up Categories in Nepal | ${brandName}`,
+    description: `Browse all game top-up categories, passes, vouchers, and digital subscriptions available in Nepal (NPR) on ${brandName}.`,
+    inLanguage: "en-NP",
+    isPartOf: {
+      "@id": `${origin}/#website`,
+    },
+  };
+
+  const catalog = buildHomeCatalogSchema(packages, categories, config);
+
+  return [breadcrumb, collectionPage, catalog];
 }

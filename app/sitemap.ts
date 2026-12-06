@@ -54,6 +54,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
       images: [`${origin}/api/cms/og?v=2`, `${origin}/api/cms/icon?size=512`],
     },
+    {
+      url: `${origin}/games`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+      images: [`${origin}/api/cms/og?v=2`],
+    },
     ...categoryEntries,
   ];
 }

@@ -1428,8 +1428,14 @@ export function Storefront({
                 aria-label="Game top-up categories"
                 className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--border-hairline)] pb-4 text-xs text-[var(--text-secondary)]"
               >
-                <span className="font-medium text-[var(--text-muted)]">
-                  Categories:
+                <Link
+                  href="/games"
+                  className="font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-ink)]"
+                >
+                  All games
+                </Link>
+                <span aria-hidden="true" className="text-[var(--border-strong)]">
+                  ·
                 </span>
                 {orderedCategories
                   .filter((c) => packages.some((p) => p.category === c.id))
