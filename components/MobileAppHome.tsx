@@ -82,19 +82,49 @@ export function MobileAppHome({
   const [search, setSearch] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
 
-  // Sync mobile tabs with browser/PWA History so phone Back navigates inside the app
+  // Sync mobile tabs with URL hash/query (#products, #track, #support, ?track=...) and browser/PWA History
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    const resolveTabFromLocation = (): AppTab | null => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("track")?.trim()) return "track";
+      const hash = window.location.hash.replace(/^#/, "").toLowerCase();
+      if (hash === "products") return "products";
+      if (hash === "track") return "track";
+      if (hash === "support") return "support";
+      return null;
+    };
+
+    const initialTab = resolveTabFromLocation();
     const cur = (window.history.state || {}) as {
       kmTab?: AppTab;
       kmHomeView?: "games" | "shelves";
     };
-    if (!cur.kmTab) {
+
+    if (initialTab) {
+      window.history.replaceState(
+        { ...cur, kmTab: initialTab, kmHomeView: "games" },
+        ""
+      );
+    } else if (!cur.kmTab) {
       window.history.replaceState(
         { ...cur, kmTab: "home", kmHomeView: "games" },
         ""
       );
     }
+
+    const raf = initialTab
+      ? window.requestAnimationFrame(() => setTab(initialTab))
+      : null;
+
+    const onHashChange = () => {
+      const next = resolveTabFromLocation();
+      if (next) {
+        setNotifOpen(false);
+        setTab(next);
+      }
+    };
 
     const onPopState = (e: PopStateEvent) => {
       const st = (e.state || {}) as {
@@ -114,13 +144,18 @@ export function MobileAppHome({
           setHomeViewMode(st.kmHomeView);
         }
       } else {
-        setTab("home");
+        setTab(resolveTabFromLocation() || "home");
         setHomeViewMode("games");
       }
     };
 
+    window.addEventListener("hashchange", onHashChange);
     window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
+    return () => {
+      if (raf !== null) window.cancelAnimationFrame(raf);
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("popstate", onPopState);
+    };
   }, []);
 
   const navigateTab = useCallback(

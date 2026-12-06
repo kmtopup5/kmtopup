@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowSquareOutIcon,
   CheckCircleIcon,
@@ -90,6 +91,7 @@ export function OrderModal({
   onClose,
   onOrderCreated,
 }: OrderModalProps) {
+  const router = useRouter();
   const {
     packages,
     categories,
@@ -515,9 +517,21 @@ export function OrderModal({
                   type="button"
                   onClick={() => {
                     onClose();
-                    document
-                      .getElementById("track")
-                      ?.scrollIntoView({ behavior: "smooth" });
+                    const trackEl = document.getElementById("track");
+                    if (trackEl && trackEl.getClientRects().length > 0) {
+                      trackEl.scrollIntoView({ behavior: "smooth" });
+                    } else if (
+                      typeof window !== "undefined" &&
+                      (window.location.pathname === "/" ||
+                        window.location.pathname === "/store")
+                    ) {
+                      window.location.hash = "track";
+                    } else {
+                      const qs = createdOrder?.id
+                        ? `?track=${encodeURIComponent(createdOrder.id)}`
+                        : "";
+                      router.push(`/${qs}#track`);
+                    }
                   }}
                   className="w-full sm:w-auto inline-flex h-10 items-center justify-center theme-control bg-[var(--btn-primary-bg)] px-5 text-sm font-medium text-[var(--btn-primary-text)] transition-opacity hover:opacity-90"
                 >

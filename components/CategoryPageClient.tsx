@@ -135,7 +135,7 @@ export function CategoryPageClient({
             <div className="flex items-center justify-between gap-3">
               <h2
                 id="packages-heading"
-                className="text-base sm:text-lg font-semibold text-[var(--text-primary)]"
+                className="scroll-mt-20 text-base sm:text-lg font-semibold text-[var(--text-primary)]"
               >
                 {cleanCatName} Price List (NPR)
               </h2>

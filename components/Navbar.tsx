@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BellIcon,
   CheckIcon,
@@ -22,7 +22,62 @@ interface NavbarProps {
 
 export function Navbar({ onSelectOrderTrack }: NavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const homeHref = pathname?.startsWith("/store") ? "/store" : "/";
+  const isHomeLike = pathname === "/" || pathname === "/store";
+  const isGamesIndex = pathname === "/games";
+  const isSpecificGamePage = Boolean(pathname?.startsWith("/games/"));
+  const isGamesRoute = isGamesIndex || isSpecificGamePage;
+
+  const sectionHref = (sectionId: "products" | "track" | "support") =>
+    isHomeLike ? `#${sectionId}` : `${homeHref}#${sectionId}`;
+
+  const topUpHref = isSpecificGamePage
+    ? "#packages-heading"
+    : isGamesIndex
+      ? "#games-catalog"
+      : sectionHref("products");
+
+  const handleAnchorClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    targetId: string | null
+  ) => {
+    if (!targetId) return;
+    const el = document.getElementById(targetId);
+    if (el && el.getClientRects().length > 0) {
+      e.preventDefault();
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const navItems: Array<{
+    href: string;
+    label: string;
+    inPageId: string | null;
+    isActive?: boolean;
+  }> = [
+    {
+      href: sectionHref("products"),
+      label: "Products",
+      inPageId: isHomeLike ? "products" : null,
+    },
+    {
+      href: "/games",
+      label: "Games",
+      inPageId: null,
+      isActive: isGamesRoute,
+    },
+    {
+      href: sectionHref("track"),
+      label: "Track order",
+      inPageId: isHomeLike ? "track" : null,
+    },
+    {
+      href: sectionHref("support"),
+      label: "Support",
+      inPageId: isHomeLike ? "support" : null,
+    },
+  ];
   const {
     nowMs,
     settings,
@@ -73,24 +128,19 @@ export function Navbar({ onSelectOrderTrack }: NavbarProps) {
           aria-label="Primary"
           className="hidden md:flex items-center gap-6 text-sm font-normal text-[var(--text-secondary)]"
         >
-          <a
-            href="#products"
-            className="whitespace-nowrap transition-colors duration-150 hover:text-[var(--text-primary)]"
-          >
-            Products
-          </a>
-          <a
-            href="#track"
-            className="whitespace-nowrap transition-colors duration-150 hover:text-[var(--text-primary)]"
-          >
-            Track order
-          </a>
-          <a
-            href="#support"
-            className="whitespace-nowrap transition-colors duration-150 hover:text-[var(--text-primary)]"
-          >
-            Support
-          </a>
+          {navItems.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              onClick={(e) => handleAnchorClick(e, item.inPageId)}
+              aria-current={item.isActive ? "page" : undefined}
+              className={`whitespace-nowrap transition-colors duration-150 hover:text-[var(--text-primary)] ${
+                item.isActive ? "font-medium text-[var(--text-primary)]" : ""
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -157,10 +207,19 @@ export function Navbar({ onSelectOrderTrack }: NavbarProps) {
                         type="button"
                         onClick={() => {
                           setNotifOpen(false);
-                          onSelectOrderTrack?.(notif.orderId);
-                          document
-                            .getElementById("track")
-                            ?.scrollIntoView({ behavior: "smooth" });
+                          if (isHomeLike) {
+                            onSelectOrderTrack?.(notif.orderId);
+                            const trackEl = document.getElementById("track");
+                            if (trackEl && trackEl.getClientRects().length > 0) {
+                              trackEl.scrollIntoView({ behavior: "smooth" });
+                            } else {
+                              window.location.hash = "track";
+                            }
+                          } else {
+                            router.push(
+                              `${homeHref}?track=${encodeURIComponent(notif.orderId)}#track`
+                            );
+                          }
                         }}
                         className="w-full theme-inner border border-[var(--border-hairline)] bg-[var(--bg-raised)] p-3 text-left transition-colors duration-150 hover:border-[var(--border-strong)]"
                       >
@@ -184,12 +243,24 @@ export function Navbar({ onSelectOrderTrack }: NavbarProps) {
             )}
           </div>
 
-          <a
-            href="#products"
+          <Link
+            href={topUpHref}
+            onClick={(e) =>
+              handleAnchorClick(
+                e,
+                isSpecificGamePage
+                  ? "packages-heading"
+                  : isGamesIndex
+                    ? "games-catalog"
+                    : isHomeLike
+                      ? "products"
+                      : null
+              )
+            }
             className="hidden sm:inline-flex h-9 items-center justify-center whitespace-nowrap theme-control bg-[var(--btn-primary-bg)] px-4 text-sm font-medium text-[var(--btn-primary-text)] transition-opacity duration-150 hover:opacity-90 active:scale-[0.98]"
           >
             Top up
-          </a>
+          </Link>
 
           <button
             type="button"
@@ -205,19 +276,23 @@ export function Navbar({ onSelectOrderTrack }: NavbarProps) {
       {mobileMenuOpen && (
         <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-3 md:hidden">
           <div className="flex flex-col gap-1 text-sm">
-            {[
-              { href: "#products", label: "Products" },
-              { href: "#track", label: "Track order" },
-              { href: "#support", label: "Support" },
-            ].map((item) => (
-              <a
-                key={item.href}
+            {navItems.map((item) => (
+              <Link
+                key={item.label}
                 href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="theme-control px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+                onClick={(e) => {
+                  setMobileMenuOpen(false);
+                  handleAnchorClick(e, item.inPageId);
+                }}
+                aria-current={item.isActive ? "page" : undefined}
+                className={`theme-control px-3 py-2 transition-colors hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] ${
+                  item.isActive
+                    ? "bg-[var(--bg-raised)] font-medium text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)]"
+                }`}
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
             <p className="mt-2 border-t border-[var(--border-hairline)] px-3 pt-2 text-xs text-[var(--text-muted)]">
               {settings.supportHours}

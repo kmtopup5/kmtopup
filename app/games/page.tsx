@@ -152,7 +152,11 @@ async function GamesIndexGate() {
             </p>
           </header>
 
-          <section aria-label="Game categories list">
+          <section
+            id="games-catalog"
+            aria-label="Game categories list"
+            className="scroll-mt-20"
+          >
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
               {gameCards.map((game) => (
                 <Link

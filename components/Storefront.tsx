@@ -94,6 +94,35 @@ export function Storefront({
   const [showcaseSearch, setShowcaseSearch] = useState("");
   const [trackedOrderId, setTrackedOrderId] = useState<string>("");
 
+  // Honor /?track=<id> and /#products | /#track | /#support when arriving from /games or /games/[slug]
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncFromLocation = () => {
+      const params = new URLSearchParams(window.location.search);
+      const trackParam = params.get("track")?.trim();
+      if (trackParam) {
+        setTrackedOrderId(trackParam);
+      }
+      const hashId = window.location.hash.replace(/^#/, "");
+      if (
+        hashId === "products" ||
+        hashId === "track" ||
+        hashId === "support"
+      ) {
+        const target = document.getElementById(hashId);
+        if (target && target.getClientRects().length > 0) {
+          target.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    };
+    const raf = window.requestAnimationFrame(syncFromLocation);
+    window.addEventListener("hashchange", syncFromLocation);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("hashchange", syncFromLocation);
+    };
+  }, []);
+
   const availablePackages = useMemo(
     () => packages.filter((p) => p.inStock),
     [packages]
