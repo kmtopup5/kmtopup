@@ -4,7 +4,6 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import {
   ArrowLeftIcon,
-  ArrowUpRightIcon,
   CompassIcon,
   GameControllerIcon,
   HouseIcon,
@@ -85,10 +84,17 @@ export function NotFoundView({ isKillSwitch = false }: NotFoundViewProps) {
         >
           <div className="flex flex-col items-center text-center">
             <motion.div
+              onClick={() => {
+                window.open(
+                  "https://pujan-joshi.com.np",
+                  "_blank",
+                  "noopener,noreferrer"
+                );
+              }}
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.1, duration: 0.35 }}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-secondary)]"
+              className="inline-flex cursor-default select-none items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-secondary)]"
             >
               <motion.span
                 className="inline-flex"
@@ -204,14 +210,14 @@ export function NotFoundView({ isKillSwitch = false }: NotFoundViewProps) {
           )}
         </motion.section>
 
-        {/* Bottom Return Link + Developer Credit */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.48, duration: 0.35 }}
-          className="flex flex-col items-center gap-3 text-center"
-        >
-          {!isKillSwitch && (
+        {/* Bottom Return Link */}
+        {!isKillSwitch && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.48, duration: 0.35 }}
+            className="flex flex-col items-center gap-3 text-center"
+          >
             <button
               type="button"
               onClick={() => {
@@ -226,21 +232,8 @@ export function NotFoundView({ isKillSwitch = false }: NotFoundViewProps) {
               <ArrowLeftIcon size={13} />
               Return to previous page
             </button>
-          )}
-
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Developed by{" "}
-            <a
-              href="https://pujan-joshi.com.np"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)]"
-            >
-              Pujan Joshi
-              <ArrowUpRightIcon size={11} />
-            </a>
-          </p>
-        </motion.div>
+          </motion.div>
+        )}
       </div>
     </main>
   );
