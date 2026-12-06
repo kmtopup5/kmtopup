@@ -202,6 +202,10 @@ export function AdminDashboard() {
   const [newCategoryName, setNewCategoryName] = useState("");
   const [newCategoryPreset, setNewCategoryPreset] =
     useState<CheckoutFormPreset>("auto");
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [editingCatName, setEditingCatName] = useState("");
+  const [editingCatPreset, setEditingCatPreset] =
+    useState<CheckoutFormPreset>("auto");
   const [newPkgName, setNewPkgName] = useState("");
   const [newPkgCategory, setNewPkgCategory] = useState<string>(
     categories[0]?.id || "free-fire-diamonds"
@@ -659,6 +663,40 @@ export function AdminDashboard() {
         : "Game cover reset.",
       "info"
     );
+  };
+
+  const handleStartEditCategory = (cat: ProductCategory) => {
+    setEditingCatId(cat.id);
+    setEditingCatName(cat.name);
+    setEditingCatPreset(cat.formPreset || "auto");
+  };
+
+  const handleSaveEditCategory = (catId: string) => {
+    const cleaned = editingCatName.trim().replace(/\s+/g, " ");
+    if (cleaned.length < 2) {
+      showNotice("Category name must be at least 2 characters.", "warning");
+      return;
+    }
+    const duplicate = categories.some(
+      (c) =>
+        c.id !== catId &&
+        c.name.trim().replace(/\s+/g, " ").toLowerCase() ===
+          cleaned.toLowerCase()
+    );
+    if (duplicate) {
+      showNotice("Another category already has that name.", "warning");
+      return;
+    }
+    const next = sortCategoriesForDisplay(
+      categories.map((c) =>
+        c.id === catId
+          ? { ...c, name: cleaned, formPreset: editingCatPreset }
+          : c
+      )
+    );
+    updateCategories(next, true);
+    setEditingCatId(null);
+    showNotice(`Updated "${cleaned}".`, "info");
   };
 
   const orderedAdminCategories = sortCategoriesForDisplay(categories);
@@ -1788,12 +1826,13 @@ export function AdminDashboard() {
                     const canDown =
                       !!nextCat &&
                       categoryGroup(nextCat) === categoryGroup(cat);
+                    const isEditingCat = editingCatId === cat.id;
                     return (
                       <div
                         key={cat.id}
                         className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3 py-2.5 text-xs"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
                           <span className="w-5 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
                             {idx + 1}
                           </span>
@@ -1822,25 +1861,90 @@ export function AdminDashboard() {
                               }}
                             />
                           </label>
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-medium text-[var(--text-primary)] truncate">
-                                {cat.name}
-                              </span>
-                              <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-                                ({count})
-                              </span>
-                              {cat.featured && !isOther && (
-                                <span className="rounded border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-ink)]">
-                                  Pinned
+                          <div className="min-w-0 flex-1">
+                            {isEditingCat ? (
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  handleSaveEditCategory(cat.id);
+                                }}
+                                className="flex flex-wrap items-center gap-1.5"
+                              >
+                                <input
+                                  type="text"
+                                  value={editingCatName}
+                                  onChange={(e) =>
+                                    setEditingCatName(e.target.value)
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Escape") {
+                                      setEditingCatId(null);
+                                    }
+                                  }}
+                                  autoFocus
+                                  placeholder="Category name"
+                                  className="h-8 w-44 sm:w-52 theme-control border border-[var(--accent)] bg-[var(--bg-card)] px-2.5 text-xs text-[var(--text-primary)] focus:outline-none"
+                                />
+                                <select
+                                  aria-label="Checkout form type"
+                                  value={editingCatPreset}
+                                  onChange={(e) =>
+                                    setEditingCatPreset(
+                                      e.target.value as CheckoutFormPreset
+                                    )
+                                  }
+                                  className="h-8 theme-control border border-[var(--border-strong)] bg-[var(--bg-card)] px-2 text-[11px] text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
+                                >
+                                  <option value="auto">Auto form fields</option>
+                                  <option value="free-fire">Free Fire UID</option>
+                                  <option value="pubg">PUBG Character ID</option>
+                                  <option value="mlbb">MLBB ID + Zone</option>
+                                  <option value="subscription">
+                                    Subscription Email/Account
+                                  </option>
+                                  <option value="generic">
+                                    Generic Account ID
+                                  </option>
+                                </select>
+                                <button
+                                  type="submit"
+                                  className="inline-flex h-8 items-center gap-1 theme-control bg-[var(--accent)] px-2.5 text-[11px] font-semibold text-[#070a12] hover:opacity-90"
+                                >
+                                  <CheckIcon size={12} weight="bold" />
+                                  Save
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingCatId(null)}
+                                  className="inline-flex h-8 items-center gap-1 theme-control border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                                >
+                                  <XIcon size={12} />
+                                  Cancel
+                                </button>
+                              </form>
+                            ) : (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-medium text-[var(--text-primary)] truncate">
+                                  {cat.name}
                                 </span>
-                              )}
-                              {isOther && (
-                                <span className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
-                                  Game without any categories are shown here
+                                <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                                  ({count})
                                 </span>
-                              )}
-                            </div>
+                                <span className="hidden md:inline font-mono text-[10px] text-[var(--text-muted)]">
+                                  /games/{cat.id}
+                                </span>
+                                {cat.featured && !isOther && (
+                                  <span className="rounded border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-ink)]">
+                                    Pinned
+                                  </span>
+                                )}
+                                {isOther && (
+                                  <span className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                    Game without any categories are shown here
+                                  </span>
+                                )}
+                              </div>
+                            )}
                             <div className="mt-1 flex flex-wrap items-center gap-2">
                               <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]">
                                 <UploadSimpleIcon size={11} />
@@ -1918,6 +2022,16 @@ export function AdminDashboard() {
                           </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
+                          {!isEditingCat && (
+                            <button
+                              type="button"
+                              onClick={() => handleStartEditCategory(cat)}
+                              className="inline-flex h-7 items-center gap-1 theme-control border border-[var(--border-hairline)] px-2 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+                            >
+                              <PencilSimpleIcon size={12} />
+                              Edit
+                            </button>
+                          )}
                           {!isOther && (
                             <button
                               type="button"
