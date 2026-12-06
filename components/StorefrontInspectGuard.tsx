@@ -26,7 +26,7 @@ export function StorefrontInspectGuard() {
       consoleGreetingShown = true;
       console.log(
         "%cWhoa — how did you get here?%c\n\n" +
-          "Fellow developer, or looking to build a website like this?\n\n" +
+          "LOL nice way around — you a developer or looking to contact the developer of this site?\n\n" +
           "%cGet in touch with the developer:%c\n" +
           "  Email:     contact@pujan-joshi.com.np\n" +
           "  Portfolio: https://pujan-joshi.com.np\n",
