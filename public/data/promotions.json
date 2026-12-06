@@ -14,7 +14,7 @@
     "status": "published",
     "enabled": true,
     "createdAt": "2026-12-03T00:00:00.000Z",
-    "updatedAt": "2026-12-06T15:05:50.619Z",
+    "updatedAt": "2026-12-06T15:07:08.300Z",
     "startDate": "",
     "endDate": "",
     "proContent": {
@@ -25,7 +25,7 @@
         {
           "label": "Weekly Pass",
           "sublabel": "Instant + daily diamonds",
-          "value": "NPR 205"
+          "value": "NPR 195"
         },
         {
           "label": "Monthly Pass",
@@ -35,7 +35,7 @@
         {
           "label": "Level-Up Pass",
           "sublabel": "Unlock milestone rewards",
-          "value": "NPR 600"
+          "value": "NPR 540"
         }
       ]
     }
