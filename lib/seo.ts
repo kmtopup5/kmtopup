@@ -203,7 +203,7 @@ export function buildOrganizationSchema(
 ) {
   const origin = getSiteOrigin();
   const brandName = config?.brandName?.trim() || "KM TOPUP";
-  const logo = absoluteUrl(config?.logoUrl?.trim() || "/api/cms/icon?size=512");
+  const logo = absoluteUrl("/icon-512.png");
   const phone = config?.phoneNumber?.trim();
   const email = config?.orderGmail?.trim();
   const sameAs = extractRealSocialProfiles(config);

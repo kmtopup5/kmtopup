@@ -3,7 +3,9 @@ import sharp from "sharp";
 import { readCmsBinaryFile, readCmsJsonFile } from "@/lib/serverGithub";
 import type { PublicStoreConfig } from "@/lib/types";
 
-const ALLOWED_SIZES = new Set([32, 48, 64, 180, 192, 512]);
+const ALLOWED_SIZES = new Set([32, 48, 64, 96, 144, 180, 192, 512]);
+const ICON_CACHE_CONTROL =
+  "public, max-age=3600, s-maxage=300, stale-while-revalidate=86400";
 
 function wrapPngAsIco(png: Buffer, size: number): Buffer {
   const header = Buffer.alloc(22);
@@ -56,7 +58,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const padRatio = maskable ? 0.16 : size <= 64 ? 0.04 : 0.08;
+    const padRatio = maskable ? 0.16 : size <= 144 ? 0 : 0.04;
     const pad = Math.round(size * padRatio);
     const inner = Math.max(16, size - pad * 2);
 
@@ -86,7 +88,7 @@ export async function GET(request: Request) {
         status: 200,
         headers: {
           "Content-Type": "image/x-icon",
-          "Cache-Control": "no-store, max-age=0",
+          "Cache-Control": ICON_CACHE_CONTROL,
         },
       });
     }
@@ -95,7 +97,7 @@ export async function GET(request: Request) {
       status: 200,
       headers: {
         "Content-Type": "image/png",
-        "Cache-Control": "no-store, max-age=0",
+        "Cache-Control": ICON_CACHE_CONTROL,
       },
     });
   } catch {
@@ -103,7 +105,7 @@ export async function GET(request: Request) {
       status: 200,
       headers: {
         "Content-Type": source.contentType,
-        "Cache-Control": "no-store, max-age=0",
+        "Cache-Control": ICON_CACHE_CONTROL,
       },
     });
   }

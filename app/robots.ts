@@ -29,6 +29,11 @@ export default function robots(): MetadataRoute.Robots {
         disallow: PRIVATE_DISALLOW,
       },
       {
+        userAgent: "Googlebot-Image",
+        allow: PUBLIC_ALLOW,
+        disallow: PRIVATE_DISALLOW,
+      },
+      {
         userAgent: "Bingbot",
         allow: PUBLIC_ALLOW,
         disallow: PRIVATE_DISALLOW,
