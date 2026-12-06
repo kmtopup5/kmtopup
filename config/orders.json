@@ -187,44 +187,5 @@
       }
     ],
     "statusNote": "25💎 delivered to 6464676."
-  },
-  {
-    "id": "KMT-261206-4825",
-    "packageId": "pass-weekly",
-    "packageName": "Weekly Membership",
-    "category": "passes-memberships",
-    "quantity": 1,
-    "amountNpr": 195,
-    "playerUid": "9846466464",
-    "playerIgn": "Mohan",
-    "identifierLabel": "Free Fire Player ID",
-    "customerName": "Budga magar mohan",
-    "whatsapp": "9843985902",
-    "paymentMethod": "fonepay_qr",
-    "transactionRef": "988829",
-    "screenshotFileName": "img-20261206-wa0004.jpg",
-    "gmailDeliveryStatus": "sending",
-    "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "completed",
-    "createdAt": "2026-12-06T08:00:16.931Z",
-    "updatedAt": "2026-12-06T08:03:30.141Z",
-    "statusHistory": [
-      {
-        "status": "pending",
-        "note": "Order received and awaiting manual verification.",
-        "timestamp": "2026-12-06T08:00:16.931Z"
-      },
-      {
-        "status": "processing",
-        "note": "Payment verified and approved. Crediting top-up now.",
-        "timestamp": "2026-12-06T08:03:07.961Z"
-      },
-      {
-        "status": "completed",
-        "note": "Weekly Membership delivered to 9846466464.",
-        "timestamp": "2026-12-06T08:03:30.141Z"
-      }
-    ],
-    "statusNote": "Weekly Membership delivered to 9846466464."
   }
 ]
