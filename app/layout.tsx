@@ -7,6 +7,7 @@ import {
   Space_Grotesk,
 } from "next/font/google";
 import { StoreProvider } from "@/components/StoreProvider";
+import { StorefrontInspectGuard } from "@/components/StorefrontInspectGuard";
 import { getSiteOrigin } from "@/lib/seo";
 import "./globals.css";
 
@@ -139,6 +140,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${jakarta.variable} ${spaceGrotesk.variable} dark h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)] selection:bg-[var(--accent)]/30 selection:text-[var(--text-primary)]">
+        <StorefrontInspectGuard />
         <StoreProvider>{children}</StoreProvider>
       </body>
     </html>
