@@ -22,8 +22,8 @@
     "name": "Km-Admin",
     "email": "kmtopup5@gmail.com",
     "role": "owner",
-    "passwordHash": "f2d82a6dcb04840e801166d142996a21a98fe1421da7880a8c55384c69ecd61d050a5829a43cea7ba77bf917ad88086d8302822d9c40278e0dbaa7ee283bf941",
-    "salt": "e771b83fc861b49ce070d50419a874df",
+    "passwordHash": "cee7604871f188f4a508055a134300414a05cc2681d2d9472f9daba0ae385a0c123c465dbe3d02f99b3729b3298083875404f8abb7d2bd304ac687364da5b643",
+    "salt": "1044140e2b65552bd9c65d660bf9527f",
     "createdAt": "2026-12-05T04:58:33.850Z"
   }
 ]
