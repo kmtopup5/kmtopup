@@ -55,9 +55,9 @@
     "screenshotFileName": "inbound7660242075382480597.jpg",
     "gmailDeliveryStatus": "sending",
     "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "processing",
+    "status": "completed",
     "createdAt": "2026-12-06T08:29:57.976Z",
-    "updatedAt": "2026-12-06T08:47:49.541Z",
+    "updatedAt": "2026-12-06T08:47:53.615Z",
     "statusHistory": [
       {
         "status": "pending",
@@ -68,9 +68,14 @@
         "status": "processing",
         "note": "Payment verified and approved. Crediting top-up now.",
         "timestamp": "2026-12-06T08:47:49.541Z"
+      },
+      {
+        "status": "completed",
+        "note": "Weekly Membership delivered to 33333333.",
+        "timestamp": "2026-12-06T08:47:53.615Z"
       }
     ],
-    "statusNote": "Payment verified and approved. Crediting top-up now."
+    "statusNote": "Weekly Membership delivered to 33333333."
   },
   {
     "id": "KMT-261206-7745",
