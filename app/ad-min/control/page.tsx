@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminDashboard } from "@/components/AdminDashboard";
 
 export const metadata: Metadata = {
-  title: "Control — KM TOPUP",
+  title: "Admin Control",
   description: "Session-protected order verification console.",
   manifest: "/api/cms/admin-manifest",
   appleWebApp: {

@@ -343,7 +343,11 @@ export function MobileAppHome({
         {/* ==================== TAB: HOME ==================== */}
         {tab === "home" && (
           <>
-            {/* Dynamic Promotions or Nepal Placeholder Carousel */}
+            <h1 className="sr-only">
+              {settings.brandName} — Direct Game Top-Up, Passes &amp; Digital
+              Subscriptions in Nepal (NPR)
+            </h1>
+            {/* Dynamic Promotions Carousel */}
             <PromotionsShowcase
               promotions={promotions}
               nowMs={nowMs}

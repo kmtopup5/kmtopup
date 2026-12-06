@@ -2,6 +2,7 @@
 
 import React, {
   createContext,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -130,9 +131,20 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
+function PathnameObserver({
+  onRouteChange,
+}: {
+  onRouteChange: (isAdmin: boolean) => void;
+}) {
   const pathname = usePathname();
-  const isAdminRoute = Boolean(pathname?.startsWith("/ad-min"));
+  useEffect(() => {
+    onRouteChange(Boolean(pathname?.startsWith("/ad-min")));
+  }, [pathname, onRouteChange]);
+  return null;
+}
+
+export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const [nowMs, setNowMs] = useState<number | null>(null);
@@ -208,7 +220,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // Strictly keep the active Web App Manifest matched to the current route so
   // visiting Admin never leaves the Admin manifest attached to the Customer Storefront.
   useEffect(() => {
-    if (typeof document === "undefined") return;
+    if (typeof document === "undefined" || isAdminRoute === null) return;
     const expectedHref = isAdminRoute
       ? "/api/cms/admin-manifest"
       : "/manifest.webmanifest";
@@ -377,6 +389,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Isolate Admin session & Admin orders strictly to /ad-min/* routes
   useEffect(() => {
+    if (isAdminRoute === null) return;
     let active = true;
     const syncRouteSession = async () => {
       if (isAdminRoute) {
@@ -878,6 +891,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <StoreContext.Provider value={value}>
+      <Suspense fallback={null}>
+        <PathnameObserver onRouteChange={setIsAdminRoute} />
+      </Suspense>
       {children}
       <Toast.Provider
         placement={isMobileViewport ? "top" : "bottom end"}

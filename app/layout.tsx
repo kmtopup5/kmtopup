@@ -7,6 +7,7 @@ import {
   Space_Grotesk,
 } from "next/font/google";
 import { StoreProvider } from "@/components/StoreProvider";
+import { getSiteOrigin } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -45,48 +46,30 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-function getMetadataBase(): URL {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (explicit) {
-    try {
-      return new URL(explicit);
-    } catch {
-      // fall through
-    }
-  }
-  const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
-  if (prod) {
-    return new URL(`https://${prod.replace(/^https?:\/\//, "")}`);
-  }
-  const vercel = process.env.VERCEL_URL?.trim();
-  if (vercel) {
-    return new URL(`https://${vercel.replace(/^https?:\/\//, "")}`);
-  }
-  return new URL("https://kmtopup.vercel.app");
-}
-
 export const metadata: Metadata = {
-  metadataBase: getMetadataBase(),
+  metadataBase: new URL(getSiteOrigin()),
   title: {
     default: "KM TOPUP — Game Top-Up & Digital Currency in Nepal (NPR)",
     template: "%s | KM TOPUP",
   },
   description:
-    "Direct Free Fire diamonds, Weekly & Monthly memberships, Level-Up Pass, PUBG UC, Mobile Legends diamonds, Valorant VP, and digital subscriptions in Nepal (NPR) with fast Fonepay QR verification.",
+    "Direct Free Fire diamonds, Weekly & Monthly memberships, Level-Up Pass, PUBG Mobile UC, Mobile Legends diamonds, Valorant VP, UniPin vouchers, and digital subscriptions in Nepal (NPR) with fast Fonepay QR verification.",
   keywords: [
     "KM TopUp",
+    "KMTopup Nepal",
     "Free Fire Diamonds Nepal",
     "Free Fire Top Up Nepal",
     "Weekly Membership Nepal",
     "Monthly Membership Nepal",
     "Level Up Pass Nepal",
-    "PUBG UC Nepal",
+    "PUBG Mobile UC Nepal",
     "Mobile Legends Diamonds Nepal",
     "Valorant VP Nepal",
+    "UniPin Gift Card Nepal",
     "Fonepay Game Top Up",
     "eSewa Khalti Top Up",
   ],
-  applicationName: "KM TopUp",
+  applicationName: "KM TOPUP",
   verification: {
     google: "vkYjwpWOLL9Km-KSh4TgHMD85w9qazzGOvXLI770hIU",
   },
@@ -101,6 +84,7 @@ export const metadata: Metadata = {
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
   openGraph: {
@@ -116,7 +100,7 @@ export const metadata: Metadata = {
         url: "/api/cms/og?v=2",
         width: 1200,
         height: 630,
-        alt: "KM TOPUP — Game Top-Up & Digital Currency Nepal",
+        alt: "KM TOPUP — Game Top-Up & Digital Currency in Nepal (NPR)",
       },
     ],
   },

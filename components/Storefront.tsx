@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "motion/react";
 import {
   ArrowRightIcon,
@@ -35,18 +36,52 @@ import {
   formatNpr,
   formatRelativeTime,
 } from "@/lib/storage";
-import type { Order, TopUpPackage } from "@/lib/types";
+import type {
+  Order,
+  ProductCategory,
+  Promotion,
+  StoreSettings,
+  TopUpPackage,
+} from "@/lib/types";
 
-export function Storefront() {
+interface StorefrontProps {
+  initialPackages?: TopUpPackage[];
+  initialCategories?: ProductCategory[];
+  initialPromotions?: Promotion[];
+  initialSettings?: StoreSettings;
+}
+
+export function Storefront({
+  initialPackages,
+  initialCategories,
+  initialPromotions,
+  initialSettings,
+}: StorefrontProps = {}) {
   const {
+    hydrated,
     nowMs,
-    packages,
-    categories,
-    promotions,
+    packages: storePackages,
+    categories: storeCategories,
+    promotions: storePromotions,
     orders,
     myOrderIds,
-    settings,
+    settings: storeSettings,
   } = useStore();
+
+  // Render live server-fetched CMS catalog & config in initial SSR HTML
+  // so search engines and AI crawlers see real prices/products without JS.
+  const packages = hydrated
+    ? storePackages
+    : (initialPackages ?? storePackages);
+  const categories = hydrated
+    ? storeCategories
+    : (initialCategories ?? storeCategories);
+  const promotions = hydrated
+    ? storePromotions
+    : (initialPromotions ?? storePromotions);
+  const settings = hydrated
+    ? storeSettings
+    : (initialSettings ?? storeSettings);
   const [checkoutState, setCheckoutState] = useState<{
     pkg: TopUpPackage;
     openPriceList: boolean;
@@ -180,26 +215,6 @@ export function Storefront() {
   const footerTagline =
     settings.footerTagline?.trim() || "Manual Fonepay verification.";
 
-  const activeSocialUrls = useMemo(
-    () => getActiveSocialLinks(settings, true).map((item) => item.href),
-    [settings]
-  );
-
-  const jsonLd = useMemo(
-    () => ({
-      "@context": "https://schema.org",
-      "@type": "Store",
-      name: settings.brandName,
-      description: heroSubtitle,
-      logo: "/api/cms/icon?size=512",
-      image: "/api/cms/og",
-      priceRange: "NPR",
-      areaServed: "NP",
-      ...(activeSocialUrls.length > 0 ? { sameAs: activeSocialUrls } : {}),
-    }),
-    [settings.brandName, heroSubtitle, activeSocialUrls]
-  );
-
   if (settings.siteKillSwitch) {
     return <NotFoundView isKillSwitch />;
   }
@@ -208,10 +223,6 @@ export function Storefront() {
   if (layout === "app") {
     return (
       <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
         <MobileAppHome
           fullViewport
           onSelectPackage={openProductCheckout}
@@ -234,10 +245,6 @@ export function Storefront() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
       {/* Mobile App-Like Interface (< 768px) when mobileAppMode is enabled */}
       {useMobileApp && (
         <div className="md:hidden">
@@ -273,6 +280,10 @@ export function Storefront() {
           {/* ==================== HOMEPAGE 0: TOP-UP GRID (REFERENCE STOREFRONT) ==================== */}
           {layout === "topup-grid" && (
             <>
+              <h1 className="sr-only">
+                {settings.brandName} — Direct Game Top-Up, Passes &amp; Digital
+                Subscriptions in Nepal (NPR)
+              </h1>
               <PromotionsShowcase
                 promotions={promotions}
                 nowMs={nowMs}
@@ -1409,23 +1420,48 @@ export function Storefront() {
 
         {/* FOOTER */}
         <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-deep)] py-8">
-          <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 text-xs text-[var(--text-muted)]">
-            <div className="flex items-center gap-2 text-[var(--text-secondary)]">
-              <BrandMark
-                logoUrl={settings.logoUrl}
-                brandName={settings.brandName}
-                size="sm"
-              />
-              <span className="font-medium text-[var(--text-primary)]">
-                {settings.brandName}
-              </span>
-              <span>·</span>
-              <span>{settings.supportHours}</span>
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-5">
+            {orderedCategories.filter((c) =>
+              packages.some((p) => p.category === c.id)
+            ).length > 0 && (
+              <nav
+                aria-label="Game top-up categories"
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--border-hairline)] pb-4 text-xs text-[var(--text-secondary)]"
+              >
+                <span className="font-medium text-[var(--text-muted)]">
+                  Categories:
+                </span>
+                {orderedCategories
+                  .filter((c) => packages.some((p) => p.category === c.id))
+                  .map((cat) => (
+                    <Link
+                      key={cat.id}
+                      href={`/games/${encodeURIComponent(cat.id)}`}
+                      className="transition-colors hover:text-[var(--text-primary)]"
+                    >
+                      {cat.name.trim()}
+                    </Link>
+                  ))}
+              </nav>
+            )}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
+              <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+                <BrandMark
+                  logoUrl={settings.logoUrl}
+                  brandName={settings.brandName}
+                  size="sm"
+                />
+                <span className="font-medium text-[var(--text-primary)]">
+                  {settings.brandName}
+                </span>
+                <span>·</span>
+                <span>{settings.supportHours}</span>
+              </div>
+              <p>
+                © {nowMs ? new Date(nowMs).getFullYear() : 2026}{" "}
+                {settings.brandName}. {footerTagline}
+              </p>
             </div>
-            <p>
-              © {nowMs ? new Date(nowMs).getFullYear() : 2026}{" "}
-              {settings.brandName}. {footerTagline}
-            </p>
           </div>
         </footer>
 

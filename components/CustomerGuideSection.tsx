@@ -9,6 +9,7 @@ import {
   QrCodeIcon,
   ShieldCheckIcon,
 } from "@phosphor-icons/react";
+import { STORE_FAQ_ITEMS } from "@/lib/seo";
 
 interface CustomerGuideSectionProps {
   brandName: string;
@@ -39,24 +40,7 @@ const GUIDE_STEPS = [
   },
 ];
 
-const FAQ_ITEMS = [
-  {
-    q: "How long does top-up delivery take?",
-    a: "Most diamond, UC, VP, and pass orders are verified and credited within 5–10 minutes during active support hours. Subscriptions typically activate within 10–20 minutes.",
-  },
-  {
-    q: "How do Weekly, Monthly & Level-Up Passes work?",
-    a: "Weekly and Monthly Memberships credit initial diamonds immediately plus daily claimable diamonds in-game. Level-Up Pass unlocks milestone diamonds as your account reaches each level (one-time per account).",
-  },
-  {
-    q: "What if I enter the wrong Player ID?",
-    a: "Please double-check your Player UID / Character ID before submitting. Once diamonds or passes are credited to an entered ID, top-ups cannot be reversed or refunded.",
-  },
-  {
-    q: "How can I check my order status?",
-    a: "Use your Order ID (e.g. KMT-...) in the Track Order section anytime. Your device also saves your recent orders and status notifications automatically.",
-  },
-];
+const FAQ_ITEMS = STORE_FAQ_ITEMS;
 
 export function CustomerGuideSection({
   brandName,
