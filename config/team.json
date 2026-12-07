@@ -13,8 +13,8 @@
     "name": "Km-Admin",
     "email": "kmtopup5@gmail.com",
     "role": "owner",
-    "passwordHash": "cee7604871f188f4a508055a134300414a05cc2681d2d9472f9daba0ae385a0c123c465dbe3d02f99b3729b3298083875404f8abb7d2bd304ac687364da5b643",
-    "salt": "1044140e2b65552bd9c65d660bf9527f",
+    "passwordHash": "004f0198fa1aeb50d504ff25aee85bc1215f3eb66465daffb508aa3aa6f435d62b1b2c439a4fb770a0c352b7d1e50c1d184ef71d4c877346038c8c40bd349b36",
+    "salt": "86217b11361dd5a6c02c959c71efff06",
     "createdAt": "2026-12-05T04:58:33.850Z"
   },
   {
