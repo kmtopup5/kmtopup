@@ -16,16 +16,22 @@
     "screenshotFileName": "1000029379.jpg",
     "gmailDeliveryStatus": "sending",
     "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "pending",
+    "status": "rejected",
     "createdAt": "2026-12-07T23:45:51.569Z",
-    "updatedAt": "2026-12-07T23:45:55.821Z",
+    "updatedAt": "2026-12-07T23:55:56.953Z",
     "statusHistory": [
       {
         "status": "pending",
         "note": "Order received and awaiting manual verification.",
         "timestamp": "2026-12-07T23:45:51.569Z"
+      },
+      {
+        "status": "rejected",
+        "note": "Fack tarngection please do fear transaction",
+        "timestamp": "2026-12-07T23:55:56.953Z"
       }
-    ]
+    ],
+    "statusNote": "Fack tarngection please do fear transaction"
   },
   {
     "id": "KMT-261208-8532",
