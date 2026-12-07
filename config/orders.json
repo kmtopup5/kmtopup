@@ -16,16 +16,22 @@
     "screenshotFileName": "ranga.jpg",
     "gmailDeliveryStatus": "sending",
     "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "pending",
+    "status": "rejected",
     "createdAt": "2026-12-07T08:17:56.884Z",
-    "updatedAt": "2026-12-07T08:17:57.433Z",
+    "updatedAt": "2026-12-07T08:19:16.022Z",
     "statusHistory": [
       {
         "status": "pending",
         "note": "Order received and awaiting manual verification.",
         "timestamp": "2026-12-07T08:17:56.884Z"
+      },
+      {
+        "status": "rejected",
+        "note": "Payment receipt or transaction reference could not be verified.",
+        "timestamp": "2026-12-07T08:19:16.022Z"
       }
-    ]
+    ],
+    "statusNote": "Payment receipt or transaction reference could not be verified."
   },
   {
     "id": "KMT-261207-3959",
