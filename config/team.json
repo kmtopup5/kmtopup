@@ -22,8 +22,8 @@
     "name": "mohon",
     "email": "mohonbudha35@gmail.com",
     "role": "admin",
-    "passwordHash": "f96b81b3b3ddd5a204124193a809c1262de1a7cdbcf60d35b588286fdcbe79491e3f7672b7ca40660db190adb3fc3ea76abc68bd585169c24624431baf8949c8",
-    "salt": "136111435592c12b79884677ed882a0e",
+    "passwordHash": "fc589e283810777583d6323e0cc3837260954f36c716c4a2e60da1c303c8e9d7a6304d9c134cc330dc7d32c5ae749afff0336bc849a93227c4cc986e4a74424c",
+    "salt": "c23f41df71fb55f465365f7949e9a9fd",
     "createdAt": "2026-12-06T11:02:20.528Z"
   }
 ]
