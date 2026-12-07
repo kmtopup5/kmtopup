@@ -34,6 +34,13 @@
   "siteKillSwitch": false,
   "storefrontLatestOrders": [
     {
+      "id": "KMT-261208-8532",
+      "customerInitial": "A",
+      "packageName": "Weekly Membership",
+      "amountNpr": 195,
+      "timeLabel": "Completed"
+    },
+    {
       "id": "KMT-261207-4305",
       "customerInitial": "B",
       "packageName": "25💎",
