@@ -21,6 +21,7 @@ export function BrandMark({
       ? "h-10 w-10"
       : "h-8 w-8";
   const iconSize = size === "sm" ? 14 : size === "lg" ? 18 : 16;
+  const imgDim = size === "sm" ? 28 : size === "lg" ? 40 : 32;
 
   if (logoUrl && logoUrl.trim()) {
     return (
@@ -29,8 +30,11 @@ export function BrandMark({
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={resolveCmsMediaUrl(logoUrl)}
+          src={resolveCmsMediaUrl(logoUrl, { width: 64, quality: 75 })}
           alt={`${brandName} logo`}
+          width={imgDim}
+          height={imgDim}
+          decoding="async"
           className="h-full w-full object-contain p-0.5"
         />
       </span>

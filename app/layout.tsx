@@ -8,38 +8,56 @@ import {
 } from "next/font/google";
 import { StoreProvider } from "@/components/StoreProvider";
 import { StorefrontInspectGuard } from "@/components/StorefrontInspectGuard";
+import { DEFAULT_THEME } from "@/lib/catalog";
 import { getSiteOrigin } from "@/lib/seo";
+import { getCachedCmsBundle } from "@/lib/serverCmsCache";
+import type { ThemeFont } from "@/lib/types";
 import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
+  preload: false,
 });
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
+  preload: false,
 });
+
+const FONT_VAR_MAP: Record<ThemeFont, string> = {
+  geist: "var(--font-geist-sans)",
+  outfit: "var(--font-outfit)",
+  jakarta: "var(--font-jakarta)",
+  space: "var(--font-space)",
+};
 
 export const viewport: Viewport = {
   themeColor: "#0c1220",
@@ -133,18 +151,28 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const cmsBundle = await getCachedCmsBundle();
+  const theme = cmsBundle.settings.theme || DEFAULT_THEME;
+  const activeFontVar = FONT_VAR_MAP[theme.font] || FONT_VAR_MAP.geist;
+
   return (
     <html
       lang="en"
-      data-theme="navy"
-      data-radius="balanced"
-      data-density="comfortable"
-      className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${jakarta.variable} ${spaceGrotesk.variable} dark h-full antialiased`}
+      data-theme={theme.mode}
+      data-radius={theme.radius}
+      data-density={theme.density}
+      style={
+        {
+          "--accent": theme.accent,
+          "--font-active": activeFontVar,
+        } as React.CSSProperties
+      }
+      className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${jakarta.variable} ${spaceGrotesk.variable} ${theme.mode !== "light" ? "dark " : ""}h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)] selection:bg-[var(--accent)]/30 selection:text-[var(--text-primary)]">
         <StorefrontInspectGuard />
-        <StoreProvider>{children}</StoreProvider>
+        <StoreProvider initialData={cmsBundle}>{children}</StoreProvider>
       </body>
     </html>
   );

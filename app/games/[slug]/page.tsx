@@ -5,11 +5,6 @@ import { CategoryPageClient } from "@/components/CategoryPageClient";
 import { JsonLd } from "@/components/JsonLd";
 import { NotFoundView } from "@/components/NotFoundView";
 import {
-  DEFAULT_CATEGORIES,
-  DEFAULT_PACKAGES,
-  DEFAULT_SETTINGS,
-} from "@/lib/catalog";
-import {
   resolveCategoryCoverImage,
   sortCategoriesForDisplay,
 } from "@/lib/promotions";
@@ -20,40 +15,11 @@ import {
   findCategoryBySlug,
   getSiteOrigin,
 } from "@/lib/seo";
-import { readCmsJsonFile } from "@/lib/serverGithub";
-import type {
-  ProductCategory,
-  PublicStoreConfig,
-  TopUpPackage,
-} from "@/lib/types";
+import { getCachedCmsBundle } from "@/lib/serverCmsCache";
 
 async function loadLiveCatalogData() {
-  let categories: ProductCategory[] = DEFAULT_CATEGORIES;
-  let packages: TopUpPackage[] = DEFAULT_PACKAGES;
-  let config: Partial<PublicStoreConfig> = DEFAULT_SETTINGS;
-
-  try {
-    const [catsRes, pkgsRes, cfgRes] = await Promise.all([
-      readCmsJsonFile<ProductCategory[]>("public/data/categories.json"),
-      readCmsJsonFile<TopUpPackage[]>("public/data/catalog.json"),
-      readCmsJsonFile<Partial<PublicStoreConfig>>(
-        "public/data/store-config.json"
-      ),
-    ]);
-    if (Array.isArray(catsRes.data) && catsRes.data.length > 0) {
-      categories = catsRes.data;
-    }
-    if (Array.isArray(pkgsRes.data) && pkgsRes.data.length > 0) {
-      packages = pkgsRes.data;
-    }
-    if (cfgRes.data) {
-      config = { ...DEFAULT_SETTINGS, ...cfgRes.data };
-    }
-  } catch {
-    // use bundled defaults
-  }
-
-  return { categories, packages, config };
+  const { categories, packages, settings } = await getCachedCmsBundle();
+  return { categories, packages, config: settings };
 }
 
 export async function generateMetadata({

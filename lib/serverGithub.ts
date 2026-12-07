@@ -131,7 +131,10 @@ async function formatGitHubError(
  * Reads a UTF-8 JSON file from GitHub first (when configured), falling back to
  * local `public/data/...` disk. Ensures every visitor sees live committed CMS data immediately.
  */
-export async function readCmsJsonFile<T>(repoPath: string): Promise<{
+export async function readCmsJsonFile<T>(
+  repoPath: string,
+  options?: { useDefaultFetchCache?: boolean }
+): Promise<{
   data: T | null;
   source: "github" | "local" | "none";
 }> {
@@ -146,7 +149,7 @@ export async function readCmsJsonFile<T>(repoPath: string): Promise<{
       )}`;
       const res = await fetch(apiUrl, {
         headers: buildGitHubHeaders(token),
-        cache: "no-store",
+        ...(options?.useDefaultFetchCache ? {} : { cache: "no-store" as const }),
       });
       if (res.ok) {
         const json = (await res.json()) as { content?: string };
@@ -175,7 +178,10 @@ export async function readCmsJsonFile<T>(repoPath: string): Promise<{
  * replaced images (like Fonepay QR) appear immediately without redeploying or
  * modifying local git files; falls back to local `public/images/` disk.
  */
-export async function readCmsBinaryFile(repoPath: string): Promise<{
+export async function readCmsBinaryFile(
+  repoPath: string,
+  options?: { preferLocal?: boolean }
+): Promise<{
   buffer: Buffer;
   contentType: string;
 } | null> {
@@ -199,7 +205,24 @@ export async function readCmsBinaryFile(repoPath: string): Promise<{
       ? "image/svg+xml"
       : "application/octet-stream";
 
-  // 1. Prefer live GitHub content when CMS env vars are configured
+  const readLocal = async () => {
+    try {
+      const imgRel = repoPath.replace(/^public\/images\//, "");
+      const abs = path.join(process.cwd(), "public", "images", imgRel);
+      const buffer = await fs.readFile(abs);
+      return { buffer, contentType };
+    } catch {
+      return null;
+    }
+  };
+
+  // For immutable hashed/static images, local disk is instant and avoids a GitHub API roundtrip.
+  if (options?.preferLocal) {
+    const localFile = await readLocal();
+    if (localFile) return localFile;
+  }
+
+  // Prefer live GitHub content when CMS env vars are configured
   const { owner, repo, branch, token } = getServerGitHubEnv();
   if (owner && repo && token) {
     try {
@@ -221,15 +244,8 @@ export async function readCmsBinaryFile(repoPath: string): Promise<{
     }
   }
 
-  // 2. Fall back to bundled/local disk file
-  try {
-    const imgRel = repoPath.replace(/^public\/images\//, "");
-    const abs = path.join(process.cwd(), "public", "images", imgRel);
-    const buffer = await fs.readFile(abs);
-    return { buffer, contentType };
-  } catch {
-    return null;
-  }
+  // Fall back to bundled/local disk file
+  return readLocal();
 }
 
 /**

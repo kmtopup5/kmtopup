@@ -11,7 +11,7 @@ import React, {
   useState,
 } from "react";
 import { usePathname } from "next/navigation";
-import { Toast, toast } from "@heroui/react";
+import { AppToaster, toast } from "@/components/Toaster";
 import {
   DEFAULT_CATEGORIES,
   DEFAULT_PACKAGES,
@@ -143,17 +143,37 @@ function PathnameObserver({
   return null;
 }
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
+export interface InitialCmsData {
+  packages: TopUpPackage[];
+  categories: ProductCategory[];
+  promotions: Promotion[];
+  settings: StoreSettings;
+}
+
+export function StoreProvider({
+  children,
+  initialData,
+}: {
+  children: React.ReactNode;
+  initialData?: InitialCmsData;
+}) {
   const [isAdminRoute, setIsAdminRoute] = useState<boolean | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const [nowMs, setNowMs] = useState<number | null>(null);
-  const [packages, setPackages] = useState<TopUpPackage[]>(DEFAULT_PACKAGES);
-  const [categories, setCategories] =
-    useState<ProductCategory[]>(DEFAULT_CATEGORIES);
-  const [promotions, setPromotions] = useState<Promotion[]>([]);
+  const [packages, setPackages] = useState<TopUpPackage[]>(
+    () => initialData?.packages ?? DEFAULT_PACKAGES
+  );
+  const [categories, setCategories] = useState<ProductCategory[]>(
+    () => initialData?.categories ?? DEFAULT_CATEGORIES
+  );
+  const [promotions, setPromotions] = useState<Promotion[]>(
+    () => initialData?.promotions ?? []
+  );
   const [orders, setOrders] = useState<Order[]>(SEED_ORDERS);
-  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<StoreSettings>(
+    () => initialData?.settings ?? DEFAULT_SETTINGS
+  );
   const [notifications, setNotifications] = useState<CustomerNotification[]>(
     []
   );
@@ -168,6 +188,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isMobileViewport, setIsMobileViewport] = useState(false);
 
   const syncInFlightRef = useRef(false);
+  const initialDataRef = useRef(initialData);
+  const initialLogoRef = useRef(
+    (initialData?.settings?.logoUrl ?? DEFAULT_SETTINGS.logoUrl ?? "").trim()
+  );
+  const manifestTouchedRef = useRef(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -202,28 +227,45 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setHydrated(true);
   }, []);
 
-  // Apply live theme tokens to <html> whenever settings.theme updates
+  // Apply live theme tokens to <html> only when they actually differ from current DOM
   useEffect(() => {
     const theme = settings.theme || DEFAULT_THEME;
     const root = document.documentElement;
-    root.dataset.theme = theme.mode;
-    root.classList.toggle("dark", theme.mode !== "light");
-    root.dataset.radius = theme.radius;
-    root.dataset.density = theme.density;
-    root.style.setProperty("--accent", theme.accent);
-    root.style.setProperty(
-      "--font-active",
-      FONT_VAR_MAP[theme.font] || FONT_VAR_MAP.geist
-    );
+    if (root.dataset.theme !== theme.mode) {
+      root.dataset.theme = theme.mode;
+    }
+    const shouldBeDark = theme.mode !== "light";
+    if (root.classList.contains("dark") !== shouldBeDark) {
+      root.classList.toggle("dark", shouldBeDark);
+    }
+    if (root.dataset.radius !== theme.radius) {
+      root.dataset.radius = theme.radius;
+    }
+    if (root.dataset.density !== theme.density) {
+      root.dataset.density = theme.density;
+    }
+    if (root.style.getPropertyValue("--accent") !== theme.accent) {
+      root.style.setProperty("--accent", theme.accent);
+    }
+    const nextFont = FONT_VAR_MAP[theme.font] || FONT_VAR_MAP.geist;
+    if (root.style.getPropertyValue("--font-active") !== nextFont) {
+      root.style.setProperty("--font-active", nextFont);
+    }
   }, [settings.theme]);
 
   // Strictly keep the active Web App Manifest matched to the current route so
   // visiting Admin never leaves the Admin manifest attached to the Customer Storefront.
   useEffect(() => {
     if (typeof document === "undefined" || isAdminRoute === null) return;
+    if (!isAdminRoute && !manifestTouchedRef.current) return;
+    manifestTouchedRef.current = true;
     const expectedHref = isAdminRoute
       ? "/api/cms/admin-manifest"
       : "/manifest.webmanifest";
+    const existing = document.querySelector<HTMLLinkElement>(
+      'link[rel="manifest"]'
+    );
+    if (existing && existing.getAttribute("href") === expectedHref) return;
     document
       .querySelectorAll<HTMLLinkElement>('link[rel="manifest"]')
       .forEach((node) => node.remove());
@@ -237,6 +279,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof document === "undefined") return;
     const rawLogo = settings.logoUrl?.trim() || "";
+    // Skip mutating SSR-rendered <link rel="icon"> tags on initial storefront mount
+    if (rawLogo === initialLogoRef.current && lastSyncedAt === 0) return;
     const cacheKey = `${encodeURIComponent(rawLogo)}-${lastSyncedAt || "live"}`;
     const isDataUrl = rawLogo.startsWith("data:image/");
 
@@ -407,14 +451,35 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, [isAdminRoute, refreshSession]);
 
-  // Initial hydration: read live GitHub/local CMS JSON via /api/cms/data
+  // Initial hydration: seed local storage from SSR CMS data (avoiding flash to defaults)
+  // and fetch fresh /api/cms/data on admin routes or when no SSR data was provided.
   useEffect(() => {
     let active = true;
 
     const hydrateStore = async () => {
+      const serverData = initialDataRef.current;
+      const pendingLocal = hasPendingRemoteSync();
+
+      if (serverData && !pendingLocal) {
+        saveStoredPackages(serverData.packages, false);
+        saveStoredCategories(serverData.categories, false);
+        saveStoredPromotions(serverData.promotions, false);
+        saveStoredSettings(serverData.settings, false);
+        saveSavedSnapshot({
+          packages: serverData.packages,
+          categories: serverData.categories,
+          promotions: serverData.promotions,
+          settings: serverData.settings,
+        });
+      }
+
       syncFromStorage();
 
-      if (!hasPendingRemoteSync()) {
+      const onAdminPath =
+        typeof window !== "undefined" &&
+        window.location.pathname.startsWith("/ad-min");
+
+      if (!pendingLocal && (onAdminPath || !serverData)) {
         try {
           const res = await fetch("/api/cms/data", { cache: "no-store" });
           if (active && res.ok) {
@@ -476,7 +541,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         } catch {
           // fallback to defaults / localStorage
         }
-      } else if (!getSavedSnapshot()) {
+      } else if (pendingLocal && !getSavedSnapshot()) {
         // Ensure a baseline exists for legacy local states
         saveSavedSnapshot({
           packages: getPackages(),
@@ -895,7 +960,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         <PathnameObserver onRouteChange={setIsAdminRoute} />
       </Suspense>
       {children}
-      <Toast.Provider
+      <AppToaster
         placement={isMobileViewport ? "top" : "bottom end"}
         maxVisibleToasts={3}
       />

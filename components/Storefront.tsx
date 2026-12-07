@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { motion } from "motion/react";
 import {
   ArrowRightIcon,
   MagnifyingGlassIcon,
@@ -17,8 +17,12 @@ import { LatestCompletedOrders } from "@/components/LatestCompletedOrders";
 import { MobileAppHome } from "@/components/MobileAppHome";
 import { Navbar } from "@/components/Navbar";
 import { NotFoundView } from "@/components/NotFoundView";
-import { OrderModal } from "@/components/OrderModal";
 import { OrderTracker } from "@/components/OrderTracker";
+
+const OrderModal = dynamic(
+  () => import("@/components/OrderModal").then((m) => m.OrderModal),
+  { ssr: false }
+);
 import { OrderTrackingToast } from "@/components/OrderTrackingToast";
 import { PromotionsShowcase } from "@/components/PromotionsShowcase";
 import { PwaInstallButton } from "@/components/PwaInstallButton";
@@ -501,12 +505,7 @@ export function Storefront({
                 </div>
 
                 <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-                    className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
-                  >
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                     <div className="lg:col-span-7">
                       <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-medium tracking-[-0.025em] leading-[1.06] text-[var(--text-primary)] max-w-xl">
                         {heroTitle}
@@ -554,10 +553,11 @@ export function Storefront({
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 <img
-                                  src={resolveCmsMediaUrl(pkg.image)}
+                                  src={resolveCmsMediaUrl(pkg.image, { width: 96, quality: 75 })}
                                   alt={pkg.name}
                                   width={40}
                                   height={40}
+                                  decoding="async"
                                   className="h-10 w-10 shrink-0 theme-control object-cover border border-[var(--border-hairline)]"
                                 />
                                 <div className="min-w-0">
@@ -583,7 +583,7 @@ export function Storefront({
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 </div>
               </section>
 
@@ -655,11 +655,12 @@ export function Storefront({
                       >
                         <div className="relative overflow-hidden theme-inner bg-[var(--bg-deep)] aspect-square flex items-center justify-center border border-[var(--border-hairline)]">
                           <img
-                            src={resolveCmsMediaUrl(pkg.image)}
+                            src={resolveCmsMediaUrl(pkg.image, { width: 320, quality: 72 })}
                             alt={pkg.name}
-                            width={180}
-                            height={175}
+                            width={320}
+                            height={320}
                             loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                         </div>
@@ -917,9 +918,12 @@ export function Storefront({
                       >
                         <div className="aspect-square overflow-hidden theme-inner bg-[var(--bg-deep)] border border-[var(--border-hairline)]">
                           <img
-                            src={resolveCmsMediaUrl(pkg.image)}
+                            src={resolveCmsMediaUrl(pkg.image, { width: 320, quality: 72 })}
                             alt={pkg.name}
+                            width={320}
+                            height={320}
                             loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                         </div>
@@ -1111,9 +1115,12 @@ export function Storefront({
                             <div className="aspect-square overflow-hidden theme-inner border border-[var(--border-hairline)] bg-[var(--bg-deep)]">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
-                                src={resolveCmsMediaUrl(pkg.image)}
+                                src={resolveCmsMediaUrl(pkg.image, { width: 320, quality: 72 })}
                                 alt={pkg.name}
+                                width={320}
+                                height={320}
                                 loading="lazy"
+                                decoding="async"
                                 className="h-full w-full object-cover"
                               />
                             </div>
@@ -1281,9 +1288,12 @@ export function Storefront({
                         <div className="flex items-center gap-3 min-w-0">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={resolveCmsMediaUrl(pkg.image)}
+                            src={resolveCmsMediaUrl(pkg.image, { width: 128, quality: 75 })}
                             alt={pkg.name}
+                            width={56}
+                            height={56}
                             loading="lazy"
+                            decoding="async"
                             className="h-14 w-14 shrink-0 theme-inner object-cover border border-[var(--border-hairline)] bg-[var(--bg-deep)]"
                           />
                           <div className="min-w-0">

@@ -5,31 +5,51 @@ import type {
   TopUpPackage,
 } from "./types";
 
+export interface CmsMediaOptions {
+  width?: number;
+  quality?: number;
+}
+
 /**
- * Resolves CMS-uploaded image paths (/images/products/..., /images/promos/...,
- * /images/fonepay-qr.*, /images/brand-logo.*) through /api/cms/media so newly
- * uploaded images display immediately from GitHub without waiting for a rebuild.
+ * Resolves CMS-uploaded and local /images/ paths through /api/cms/media so newly
+ * uploaded images display immediately from GitHub and are resized/compressed to WebP
+ * with long CDN/browser cache lifetimes.
  */
-export function resolveCmsMediaUrl(src: string | undefined | null): string {
-  if (!src) return "/images/default.jpg";
+export function resolveCmsMediaUrl(
+  src: string | undefined | null,
+  options?: CmsMediaOptions
+): string {
+  const target = src && src.trim() ? src.trim() : "/images/default.jpg";
   if (
-    src.startsWith("data:") ||
-    src.startsWith("http://") ||
-    src.startsWith("https://") ||
-    src.startsWith("/api/")
+    target.startsWith("data:") ||
+    target.startsWith("http://") ||
+    target.startsWith("https://") ||
+    target.startsWith("/api/")
   ) {
-    return src;
+    return target;
   }
+
+  const wantsResize = Boolean(options?.width || options?.quality);
+  const isDynamicCmsAsset =
+    target.startsWith("/images/products/") ||
+    target.startsWith("/images/promos/") ||
+    target.startsWith("/images/categories/") ||
+    target.startsWith("/images/social/") ||
+    target.startsWith("/images/fonepay-qr.") ||
+    target.startsWith("/images/brand-logo.") ||
+    target.startsWith("/images/hero-banner.");
+
   if (
-    src.startsWith("/images/products/") ||
-    src.startsWith("/images/promos/") ||
-    src.startsWith("/images/fonepay-qr.") ||
-    src.startsWith("/images/brand-logo.") ||
-    src.startsWith("/images/hero-banner.")
+    target.startsWith("/images/") &&
+    !target.endsWith(".svg") &&
+    (isDynamicCmsAsset || wantsResize)
   ) {
-    return `/api/cms/media?path=${encodeURIComponent(src)}`;
+    const params = new URLSearchParams({ path: target });
+    if (options?.width) params.set("w", String(options.width));
+    if (options?.quality) params.set("q", String(options.quality));
+    return `/api/cms/media?${params.toString()}`;
   }
-  return src;
+  return target;
 }
 
 export interface WebPConversionResult {

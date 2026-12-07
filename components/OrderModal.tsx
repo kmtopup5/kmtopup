@@ -18,7 +18,7 @@ import {
   WhatsappLogoIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { toast } from "@heroui/react";
+import { toast } from "@/components/Toaster";
 import { CircleCheckFill } from "@gravity-ui/icons";
 import { useStore } from "@/components/StoreProvider";
 import { StatusBadge } from "@/components/StatusBadge";

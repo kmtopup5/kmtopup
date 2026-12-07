@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowLeftIcon,
@@ -13,7 +14,11 @@ import {
 } from "@phosphor-icons/react";
 import { BrandMark } from "@/components/BrandMark";
 import { Navbar } from "@/components/Navbar";
-import { OrderModal } from "@/components/OrderModal";
+
+const OrderModal = dynamic(
+  () => import("@/components/OrderModal").then((m) => m.OrderModal),
+  { ssr: false }
+);
 import { resolveCmsMediaUrl } from "@/lib/githubCms";
 import { resolvePackageCurrencyImage } from "@/lib/promotions";
 import { formatNpr } from "@/lib/storage";
@@ -86,8 +91,12 @@ export function CategoryPageClient({
           <header className="theme-card border border-[var(--border-strong)] bg-[var(--bg-card)] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={resolveCmsMediaUrl(coverImage)}
+              src={resolveCmsMediaUrl(coverImage, { width: 256, quality: 75 })}
               alt={`${cleanCatName} top-up in Nepal`}
+              width={112}
+              height={112}
+              fetchPriority="high"
+              decoding="async"
               className="h-24 w-24 sm:h-28 sm:w-28 shrink-0 rounded-2xl object-cover border border-[var(--border-strong)] bg-[var(--bg-deep)]"
             />
             <div className="min-w-0 space-y-2">

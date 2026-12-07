@@ -1,9 +1,7 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { NotFoundView } from "@/components/NotFoundView";
 import { Storefront } from "@/components/Storefront";
-import { readCmsJsonFile } from "@/lib/serverGithub";
-import type { PublicStoreConfig } from "@/lib/types";
+import { getCachedCmsBundle } from "@/lib/serverCmsCache";
 
 export const metadata: Metadata = {
   alternates: {
@@ -15,30 +13,12 @@ export const metadata: Metadata = {
   },
 };
 
-async function StoreAppGate() {
-  let killSwitch = false;
-  try {
-    const cfg = await readCmsJsonFile<Partial<PublicStoreConfig>>(
-      "public/data/store-config.json"
-    );
-    killSwitch = Boolean(cfg.data?.siteKillSwitch);
-  } catch {
-    // fallback to normal storefront if config cannot be read
-  }
+export default async function StoreAppPage() {
+  const { settings } = await getCachedCmsBundle();
 
-  if (killSwitch) {
+  if (settings.siteKillSwitch) {
     return <NotFoundView isKillSwitch />;
   }
 
   return <Storefront />;
-}
-
-export default function StoreAppPage() {
-  return (
-    <Suspense
-      fallback={<div className="min-h-screen bg-[var(--bg-page)]" />}
-    >
-      <StoreAppGate />
-    </Suspense>
-  );
 }

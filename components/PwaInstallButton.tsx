@@ -9,7 +9,7 @@ import {
   PlusSquareIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { toast } from "@heroui/react";
+import { toast } from "@/components/Toaster";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;

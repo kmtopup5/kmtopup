@@ -601,9 +601,12 @@ export function MobileAppHome({
                 >
                   <div className="aspect-square w-full overflow-hidden theme-inner bg-[var(--bg-deep)] border border-[var(--border-hairline)]">
                     <img
-                      src={resolveCmsMediaUrl(pkg.image)}
+                      src={resolveCmsMediaUrl(pkg.image, { width: 320, quality: 72 })}
                       alt={pkg.name}
+                      width={320}
+                      height={320}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   </div>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { toast } from "@heroui/react";
+import { toast } from "@/components/Toaster";
 import {
   CircleCheckFill,
   CircleExclamationFill,

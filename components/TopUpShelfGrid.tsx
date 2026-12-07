@@ -140,7 +140,7 @@ export function GameCardsStrip({
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3">
-        {gameCards.map((game) => (
+        {gameCards.map((game, idx) => (
           <button
             key={game.id}
             type="button"
@@ -150,9 +150,13 @@ export function GameCardsStrip({
             <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-deep)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={resolveCmsMediaUrl(game.coverImage)}
+                src={resolveCmsMediaUrl(game.coverImage, { width: 320, quality: 72 })}
                 alt={game.name}
-                loading="lazy"
+                width={320}
+                height={320}
+                loading={idx < 4 ? "eager" : "lazy"}
+                fetchPriority={idx < 2 ? "high" : undefined}
+                decoding="async"
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
               />
               <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-medium text-white backdrop-blur-xs">
@@ -311,7 +315,10 @@ export function TopUpShelfGrid({
       ? "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 sm:gap-3"
       : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-3.5";
 
-    const renderDirectProductShelf = (shelf: GameCardItem) => (
+    const renderDirectProductShelf = (
+      shelf: GameCardItem,
+      prioritizeShelf = false
+    ) => (
       <div key={`shelf-${shelf.id}`} className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
@@ -332,60 +339,77 @@ export function TopUpShelfGrid({
         </div>
 
         <div className={tileGridClass}>
-          {shelf.items.map((pkg) => (
-            <button
-              key={pkg.id}
-              type="button"
-              onClick={() => onSelectPackage(pkg)}
-              className="group flex flex-col overflow-hidden theme-inner border border-[var(--border-hairline)] bg-[var(--bg-card)] text-left transition-all duration-150 hover:border-[var(--accent)]/60 hover:-translate-y-0.5 active:scale-[0.98]"
-            >
-              <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-deep)]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={resolveCmsMediaUrl(pkg.image)}
-                  alt={pkg.name}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                />
-                <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded bg-black/70 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-white backdrop-blur-xs">
-                  <LightningIcon
-                    size={9}
-                    weight="fill"
-                    className="text-[var(--price-accent)]"
+          {shelf.items.map((pkg, pkgIdx) => {
+            const isAboveFold = prioritizeShelf && pkgIdx < 4;
+            return (
+              <button
+                key={pkg.id}
+                type="button"
+                onClick={() => onSelectPackage(pkg)}
+                className="group flex flex-col overflow-hidden theme-inner border border-[var(--border-hairline)] bg-[var(--bg-card)] text-left transition-all duration-150 hover:border-[var(--accent)]/60 hover:-translate-y-0.5 active:scale-[0.98]"
+              >
+                <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-deep)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={resolveCmsMediaUrl(pkg.image, { width: 320, quality: 72 })}
+                    alt={pkg.name}
+                    width={320}
+                    height={320}
+                    loading={isAboveFold ? "eager" : "lazy"}
+                    fetchPriority={prioritizeShelf && pkgIdx < 2 ? "high" : undefined}
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
-                  {pkg.deliveryTime.replace(/\s*mins?/i, "m")}
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-2 sm:p-2.5">
-                <h3 className="text-[11px] sm:text-[13px] font-semibold leading-snug text-[var(--text-primary)] line-clamp-2">
-                  {pkg.name}
-                </h3>
-                <div className="mt-1.5">
-                  <p className="font-mono text-[11px] sm:text-xs font-semibold text-[var(--price-accent)] tabular-nums">
-                    {formatNpr(pkg.priceNpr)}
-                  </p>
-                  <p className="mt-0.5 text-[10px] text-[var(--text-muted)] truncate">
-                    {pkg.deliveryTime}
-                  </p>
+                  <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded bg-black/70 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-white backdrop-blur-xs">
+                    <LightningIcon
+                      size={9}
+                      weight="fill"
+                      className="text-[var(--price-accent)]"
+                    />
+                    {pkg.deliveryTime.replace(/\s*mins?/i, "m")}
+                  </span>
                 </div>
-              </div>
-            </button>
-          ))}
+
+                <div className="flex flex-1 flex-col justify-between p-2 sm:p-2.5">
+                  <h3 className="text-[11px] sm:text-[13px] font-semibold leading-snug text-[var(--text-primary)] line-clamp-2">
+                    {pkg.name}
+                  </h3>
+                  <div className="mt-1.5">
+                    <p className="font-mono text-[11px] sm:text-xs font-semibold text-[var(--price-accent)] tabular-nums">
+                      {formatNpr(pkg.priceNpr)}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-[var(--text-muted)] truncate">
+                      {pkg.deliveryTime}
+                    </p>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     );
 
+    const hasTopDirectShelf =
+      pinnedSubscriptionShelves.length > 0 || passMembershipShelves.length > 0;
+
     return (
       <div className={compactMobile ? "space-y-6" : "space-y-8"}>
         {/* Pinned Subscriptions (only if admin pinned Subscriptions to top) */}
-        {pinnedSubscriptionShelves.map(renderDirectProductShelf)}
+        {pinnedSubscriptionShelves.map((shelf, idx) =>
+          renderDirectProductShelf(shelf, idx === 0)
+        )}
 
         {/* Passes & Memberships shown directly on homepage for instant access */}
-        {passMembershipShelves.map(renderDirectProductShelf)}
+        {passMembershipShelves.map((shelf, idx) =>
+          renderDirectProductShelf(
+            shelf,
+            pinnedSubscriptionShelves.length === 0 && idx === 0
+          )
+        )}
 
         {/* Clickable Game Cards (click a game to inspect its full price list) */}
-        {gameSections.map((section) => (
+        {gameSections.map((section, secIdx) => (
           <div key={section.key} className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
@@ -408,59 +432,72 @@ export function TopUpShelfGrid({
             </div>
 
             <div className={tileGridClass}>
-              {section.items.map((game) => (
-                <button
-                  key={game.id}
-                  type="button"
-                  onClick={() => onOpenGamePriceList(game.id)}
-                  className="group flex flex-col overflow-hidden theme-inner border border-[var(--border-hairline)] bg-[var(--bg-card)] text-left transition-all duration-150 hover:border-[var(--accent)]/60 hover:-translate-y-0.5 active:scale-[0.98]"
-                >
-                  <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-deep)]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={resolveCmsMediaUrl(game.coverImage)}
-                      alt={game.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-                    />
-                    <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9px] sm:text-[10px] font-medium text-white backdrop-blur-xs tabular-nums">
-                      {game.count} {game.count === 1 ? "pack" : "packs"}
-                    </span>
-                    <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded bg-black/70 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-white backdrop-blur-xs">
-                      <LightningIcon
-                        size={9}
-                        weight="fill"
-                        className="text-[var(--price-accent)]"
+              {section.items.map((game, gameIdx) => {
+                const isFirstRow = !hasTopDirectShelf && secIdx === 0 && gameIdx < 4;
+                return (
+                  <button
+                    key={game.id}
+                    type="button"
+                    onClick={() => onOpenGamePriceList(game.id)}
+                    className="group flex flex-col overflow-hidden theme-inner border border-[var(--border-hairline)] bg-[var(--bg-card)] text-left transition-all duration-150 hover:border-[var(--accent)]/60 hover:-translate-y-0.5 active:scale-[0.98]"
+                  >
+                    <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-deep)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={resolveCmsMediaUrl(game.coverImage, { width: 320, quality: 72 })}
+                        alt={game.name}
+                        width={320}
+                        height={320}
+                        loading={isFirstRow ? "eager" : "lazy"}
+                        fetchPriority={
+                          !hasTopDirectShelf && secIdx === 0 && gameIdx < 2
+                            ? "high"
+                            : undefined
+                        }
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                       />
-                      {game.deliveryTime.replace(/\s*mins?/i, "m")}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-1 flex-col justify-between p-2 sm:p-2.5">
-                    <h3 className="text-[11px] sm:text-[13px] font-semibold leading-snug text-[var(--text-primary)] line-clamp-2">
-                      {game.name}
-                    </h3>
-                    <div className="mt-1.5">
-                      <p className="font-mono text-[11px] sm:text-xs font-semibold text-[var(--price-accent)] tabular-nums">
-                        From {formatNpr(game.minPrice)}
-                      </p>
-                      <p className="mt-0.5 inline-flex items-center gap-0.5 text-[10px] text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent-ink)]">
-                        <span className="truncate">View price list</span>
-                        <CaretRightIcon size={10} weight="bold" className="shrink-0" />
-                      </p>
+                      <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9px] sm:text-[10px] font-medium text-white backdrop-blur-xs tabular-nums">
+                        {game.count} {game.count === 1 ? "pack" : "packs"}
+                      </span>
+                      <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded bg-black/70 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-white backdrop-blur-xs">
+                        <LightningIcon
+                          size={9}
+                          weight="fill"
+                          className="text-[var(--price-accent)]"
+                        />
+                        {game.deliveryTime.replace(/\s*mins?/i, "m")}
+                      </span>
                     </div>
-                  </div>
-                </button>
-              ))}
+
+                    <div className="flex flex-1 flex-col justify-between p-2 sm:p-2.5">
+                      <h3 className="text-[11px] sm:text-[13px] font-semibold leading-snug text-[var(--text-primary)] line-clamp-2">
+                        {game.name}
+                      </h3>
+                      <div className="mt-1.5">
+                        <p className="font-mono text-[11px] sm:text-xs font-semibold text-[var(--price-accent)] tabular-nums">
+                          From {formatNpr(game.minPrice)}
+                        </p>
+                        <p className="mt-0.5 inline-flex items-center gap-0.5 text-[10px] text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent-ink)]">
+                          <span className="truncate">View price list</span>
+                          <CaretRightIcon size={10} weight="bold" className="shrink-0" />
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         ))}
 
         {/* Subscriptions shown directly on the homepage */}
-        {regularSubscriptionShelves.map(renderDirectProductShelf)}
+        {regularSubscriptionShelves.map((shelf) =>
+          renderDirectProductShelf(shelf, false)
+        )}
 
         {/* Other Games ALWAYS shown last directly on the homepage */}
-        {otherGameShelves.map(renderDirectProductShelf)}
+        {otherGameShelves.map((shelf) => renderDirectProductShelf(shelf, false))}
       </div>
     );
   }
@@ -547,9 +584,12 @@ export function TopUpShelfGrid({
                   <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-deep)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={resolveCmsMediaUrl(pkg.image)}
+                      src={resolveCmsMediaUrl(pkg.image, { width: 320, quality: 72 })}
                       alt={pkg.name}
+                      width={320}
+                      height={320}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                     <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded bg-black/70 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-white backdrop-blur-xs">

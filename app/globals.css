@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "@heroui/styles";
 
 /*
  * Unslop Ink Neutral Ramp + Theme Engine
@@ -16,7 +15,7 @@ html[data-theme="dark"] {
   --border-strong: rgba(238, 240, 245, 0.14);
   --text-primary: #eef0f5;
   --text-secondary: #a3a9b8;
-  --text-muted: #7a8296;
+  --text-muted: #9098ad;
   --btn-primary-bg: #eef0f5;
   --btn-primary-text: #0b0d14;
   --accent: #f59e0b;
@@ -50,7 +49,7 @@ html[data-theme="navy"] {
   --border-strong: rgba(248, 250, 252, 0.15);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-muted: #8fa0b8;
   --btn-primary-bg: #f59e0b;
   --btn-primary-text: #070a12;
   --accent-ink: #fbbf24;
@@ -75,7 +74,7 @@ html[data-theme="midnight"] {
   --border-strong: rgba(245, 247, 250, 0.16);
   --text-primary: #f5f7fa;
   --text-secondary: #9da4b3;
-  --text-muted: #737b8d;
+  --text-muted: #8b93a6;
   --btn-primary-bg: #f5f7fa;
   --btn-primary-text: #040507;
   --accent-ink: #60a5fa;
@@ -99,7 +98,7 @@ html[data-theme="slate"] {
   --border-strong: rgba(226, 232, 240, 0.16);
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-muted: #90a2ba;
   --btn-primary-bg: #f1f5f9;
   --btn-primary-text: #0e1726;
   --accent-ink: #7dd3fc;
@@ -123,7 +122,7 @@ html[data-theme="carbon"] {
   --border-strong: rgba(245, 242, 238, 0.16);
   --text-primary: #f5f3ef;
   --text-secondary: #a8a29e;
-  --text-muted: #78716c;
+  --text-muted: #9c958e;
   --btn-primary-bg: #f5f3ef;
   --btn-primary-text: #121110;
   --accent-ink: #fbbf24;
@@ -147,7 +146,7 @@ html[data-theme="forest"] {
   --border-strong: rgba(232, 245, 238, 0.16);
   --text-primary: #eef6f1;
   --text-secondary: #98b0a3;
-  --text-muted: #698074;
+  --text-muted: #8da89a;
   --btn-primary-bg: #eef6f1;
   --btn-primary-text: #0a120f;
   --accent-ink: #6ee7b7;
@@ -171,7 +170,7 @@ html[data-theme="light"] {
   --border-strong: rgba(15, 23, 42, 0.16);
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-muted: #4b5563;
   --btn-primary-bg: #0f172a;
   --btn-primary-text: #ffffff;
   --accent-ink: #1d4ed8;

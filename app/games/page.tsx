@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeftIcon, CaretRightIcon, LightningIcon } from "@phosphor-icons/react/ssr";
@@ -6,24 +5,14 @@ import { BrandMark } from "@/components/BrandMark";
 import { JsonLd } from "@/components/JsonLd";
 import { Navbar } from "@/components/Navbar";
 import { NotFoundView } from "@/components/NotFoundView";
-import {
-  DEFAULT_CATEGORIES,
-  DEFAULT_PACKAGES,
-  DEFAULT_SETTINGS,
-} from "@/lib/catalog";
 import { resolveCmsMediaUrl } from "@/lib/githubCms";
 import {
   resolveCategoryCoverImage,
   sortCategoriesForDisplay,
 } from "@/lib/promotions";
 import { buildGamesIndexSchemas, getSiteOrigin } from "@/lib/seo";
-import { readCmsJsonFile } from "@/lib/serverGithub";
+import { getCachedCmsBundle } from "@/lib/serverCmsCache";
 import { formatNpr } from "@/lib/storage";
-import type {
-  ProductCategory,
-  PublicStoreConfig,
-  TopUpPackage,
-} from "@/lib/types";
 
 const ORIGIN = getSiteOrigin();
 
@@ -60,31 +49,8 @@ export const metadata: Metadata = {
   },
 };
 
-async function GamesIndexGate() {
-  let categories: ProductCategory[] = DEFAULT_CATEGORIES;
-  let packages: TopUpPackage[] = DEFAULT_PACKAGES;
-  let config: Partial<PublicStoreConfig> = DEFAULT_SETTINGS;
-
-  try {
-    const [catsRes, pkgsRes, cfgRes] = await Promise.all([
-      readCmsJsonFile<ProductCategory[]>("public/data/categories.json"),
-      readCmsJsonFile<TopUpPackage[]>("public/data/catalog.json"),
-      readCmsJsonFile<Partial<PublicStoreConfig>>(
-        "public/data/store-config.json"
-      ),
-    ]);
-    if (Array.isArray(catsRes.data) && catsRes.data.length > 0) {
-      categories = catsRes.data;
-    }
-    if (Array.isArray(pkgsRes.data) && pkgsRes.data.length > 0) {
-      packages = pkgsRes.data;
-    }
-    if (cfgRes.data) {
-      config = { ...DEFAULT_SETTINGS, ...cfgRes.data };
-    }
-  } catch {
-    // fall back to bundled defaults
-  }
+export default async function GamesIndexPage() {
+  const { categories, packages, settings: config } = await getCachedCmsBundle();
 
   if (config.siteKillSwitch) {
     return <NotFoundView isKillSwitch />;
@@ -167,8 +133,11 @@ async function GamesIndexGate() {
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bg-deep)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={resolveCmsMediaUrl(game.coverImage)}
+                      src={resolveCmsMediaUrl(game.coverImage, { width: 480, quality: 74 })}
                       alt={`${game.name} top-up in Nepal`}
+                      width={480}
+                      height={360}
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                     <span className="absolute left-2.5 top-2.5 rounded-md bg-black/75 px-2 py-0.5 font-mono text-[10px] font-semibold text-white backdrop-blur-xs">
@@ -227,15 +196,5 @@ async function GamesIndexGate() {
         </footer>
       </div>
     </>
-  );
-}
-
-export default function GamesIndexPage() {
-  return (
-    <Suspense
-      fallback={<div className="min-h-screen bg-[var(--bg-page)]" />}
-    >
-      <GamesIndexGate />
-    </Suspense>
   );
 }

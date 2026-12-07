@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { DEFAULT_STOREFRONT_ORDERS } from "@/lib/catalog";
 import { getSessionUser } from "@/lib/serverAuth";
@@ -401,6 +402,7 @@ export async function PATCH(request: Request) {
             );
           }
           storefrontLatestOrders = nextStorefrontOrders;
+          revalidateTag("cms-data", "max");
         }
       } catch {
         // non-fatal: order status update still succeeded

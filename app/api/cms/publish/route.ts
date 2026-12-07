@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { getSessionUser, isHiddenOperatorEmail } from "@/lib/serverAuth";
 import {
@@ -73,6 +74,8 @@ export async function POST(request: Request) {
       user.email,
       user.role
     );
+
+    revalidateTag("cms-data", "max");
 
     return NextResponse.json({
       ok: true,

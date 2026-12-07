@@ -194,7 +194,7 @@ export function ProPresetBannerSlide({
             </div>
           )}
           {pro.footerNote?.trim() && (
-            <p className="text-[11px] text-white/60">
+            <p className="text-[11px] text-white/75">
               {pro.footerNote} ·{" "}
               <span className="font-semibold" style={{ color: accent }}>
                 {brandName}
@@ -291,7 +291,7 @@ export function ProPresetBannerSlide({
               {promo.description}
             </p>
           )}
-          <p className="text-[11px] text-white/60">
+          <p className="text-[11px] text-white/75">
             {pro.footerNote?.trim() || "Nepal (NPR) · Fast UID Verification"} ·{" "}
             <span className="font-semibold" style={{ color: accent }}>
               {brandName}
@@ -327,7 +327,7 @@ export function ProPresetBannerSlide({
                       {tier.main}
                     </p>
                     {tier.sub && (
-                      <p className="text-[9px] text-white/60 truncate">
+                      <p className="text-[9px] text-white/75 truncate">
                         {tier.sub}
                       </p>
                     )}
@@ -412,7 +412,7 @@ export function ProPresetBannerSlide({
               {promo.description}
             </p>
           )}
-          <p className="text-[11px] text-white/60">
+          <p className="text-[11px] text-white/75">
             {pro.footerNote?.trim() || "Verified via Fonepay QR"} ·{" "}
             <span className="font-semibold" style={{ color: accent }}>
               {brandName}
@@ -441,7 +441,7 @@ export function ProPresetBannerSlide({
                   {card.main}
                 </p>
                 {card.sub && (
-                  <p className="mt-1 text-[10px] text-white/60 truncate">
+                  <p className="mt-1 text-[10px] text-white/75 truncate">
                     {card.sub}
                   </p>
                 )}
@@ -483,7 +483,7 @@ export function ProPresetBannerSlide({
       {renderCustomBg()}
       <div className="relative z-10 md:col-span-6 space-y-2.5" style={fontStyle}>
         {promo.badgeLabel?.trim() && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4f6ef7] px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-white">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3b5bdb] px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-white">
             <DiamondIcon size={12} weight="fill" />
             {promo.badgeLabel}
           </span>
@@ -505,7 +505,7 @@ export function ProPresetBannerSlide({
             {promo.description}
           </p>
         )}
-        <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-white/60">
+        <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-white/75">
           <span>{pro.footerNote?.trim() || "Direct UID Top-Up · Nepal"}</span>
           <span>·</span>
           <span className="font-semibold" style={{ color: accent }}>
@@ -539,7 +539,7 @@ export function ProPresetBannerSlide({
                     {row.label}
                   </p>
                   {row.sublabel && (
-                    <p className="text-[10px] text-white/55 truncate">
+                    <p className="text-[10px] text-white/75 truncate">
                       {row.sublabel}
                     </p>
                   )}
@@ -703,8 +703,8 @@ export function PromoBannerCarousel({
             <CaretRightIcon size={15} weight="bold" />
           </button>
 
-          {/* Bottom Dots */}
-          <div className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5">
+          {/* Bottom Dots (placed outside clickable slide to prevent overlapping interactive targets) */}
+          <div className="relative z-20 flex items-center justify-center gap-1 pb-2 pt-0.5">
             {banners.map((banner, idx) => (
               <button
                 key={banner.id}
@@ -714,12 +714,18 @@ export function PromoBannerCarousel({
                   setActive(idx);
                 }}
                 aria-label={`Go to banner ${idx + 1}: ${banner.title}`}
-                className={`h-1.5 rounded-full transition-all ${
-                  safeActive === idx
-                    ? "w-5 bg-[#f59e0b]"
-                    : "w-1.5 bg-white/35 hover:bg-white/60"
-                }`}
-              />
+                aria-current={safeActive === idx ? "true" : undefined}
+                className="group/dot flex h-7 min-w-7 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f59e0b]"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+                    safeActive === idx
+                      ? "w-5 bg-[#f59e0b]"
+                      : "w-1.5 bg-white/40 group-hover/dot:bg-white/75"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </>

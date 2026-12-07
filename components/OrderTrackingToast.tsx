@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { toast } from "@heroui/react";
+import { toast } from "@/components/Toaster";
 import { ArrowRightIcon, CopyIcon, XIcon } from "@phosphor-icons/react";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { Order } from "@/lib/types";

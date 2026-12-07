@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useMemo, useRef, useState } from "react";
-import { toast } from "@heroui/react";
+import { toast } from "@/components/Toaster";
 import {
   CircleCheckFill,
   CircleExclamationFill,
