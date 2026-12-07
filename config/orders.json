@@ -16,16 +16,22 @@
     "screenshotFileName": "ranga.jpg",
     "gmailDeliveryStatus": "sending",
     "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "pending",
+    "status": "rejected",
     "createdAt": "2026-12-07T07:19:02.048Z",
-    "updatedAt": "2026-12-07T07:19:02.399Z",
+    "updatedAt": "2026-12-07T07:55:44.231Z",
     "statusHistory": [
       {
         "status": "pending",
         "note": "Order received and awaiting manual verification.",
         "timestamp": "2026-12-07T07:19:02.048Z"
+      },
+      {
+        "status": "rejected",
+        "note": "...",
+        "timestamp": "2026-12-07T07:55:44.231Z"
       }
-    ]
+    ],
+    "statusNote": "..."
   },
   {
     "id": "KMT-261207-1836",
