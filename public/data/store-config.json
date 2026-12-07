@@ -17,7 +17,7 @@
   "telegramHandle": "@kmtopup",
   "facebookUrl": "https://facebook.com",
   "instagramUrl": "",
-  "tiktokUrl": "",
+  "tiktokUrl": "https://vt.tiktok.com/ZSscTVSFq/",
   "youtubeUrl": "https://youtube.com",
   "supportHours": "7:00 AM – 11:00 PM NPT",
   "orderGmail": "kmtopup5@gmail.com",
@@ -109,6 +109,32 @@
       "packageName": "Level-Up Pass",
       "amountNpr": 540,
       "timeLabel": "1h ago"
+    }
+  ],
+  "socialLinks": [
+    {
+      "id": "social-facebook",
+      "platform": "facebook",
+      "label": "Facebook",
+      "url": "https://facebook.com"
+    },
+    {
+      "id": "social-youtube",
+      "platform": "youtube",
+      "label": "YouTube",
+      "url": "https://youtube.com"
+    },
+    {
+      "id": "social-telegram",
+      "platform": "telegram",
+      "label": "Telegram",
+      "url": "@kmtopup"
+    },
+    {
+      "id": "social-mxdcry06-p9i",
+      "platform": "tiktok",
+      "label": "TikTok",
+      "url": "https://vt.tiktok.com/ZSscTVSFq/"
     }
   ]
 }
