@@ -461,14 +461,19 @@ export function getPromotionEffectiveStatus(
   if (promo.status === "draft") return "draft";
   if (!promo.enabled || promo.status === "disabled") return "disabled";
 
-  const currentMs = nowMs ?? Date.now();
   const startMs = parseScheduleTimestamp(promo.startDate);
   const endMs = parseScheduleTimestamp(promo.endDate);
 
-  if (endMs !== null && currentMs > endMs) {
+  // During SSR / static prerender, nowMs is null until client hydration.
+  // Never call Date.now() here (Next.js Cache Components forbids render-time clock reads).
+  if (nowMs === null) {
+    return startMs !== null || endMs !== null ? "scheduled" : "active";
+  }
+
+  if (endMs !== null && nowMs > endMs) {
     return "expired";
   }
-  if (startMs !== null && currentMs < startMs) {
+  if (startMs !== null && nowMs < startMs) {
     return "scheduled";
   }
   return "active";

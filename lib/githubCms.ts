@@ -274,8 +274,9 @@ export interface SendOrderToGmailInput {
 }
 
 /**
- * Sends order details and payment screenshot directly to the primary Gmail plus
- * any optional CC emails via FormSubmit multipart/form-data.
+ * Sends order details and payment screenshot to Gmail.
+ * 1) Primary: Server-side direct Gmail SMTP (/api/orders/email) when GMAIL_USER & GMAIL_APP_PASSWORD are set.
+ * 2) Fallback: FormSubmit AJAX endpoint (CORS + JSON + multipart) with native endpoint backup.
  */
 export async function sendOrderScreenshotToGmail(
   input: SendOrderToGmailInput
@@ -284,87 +285,204 @@ export async function sendOrderScreenshotToGmail(
   status: "sent" | "not_configured" | "failed";
   message: string;
 }> {
+  const safeOrderSlug = input.orderId.toLowerCase().replace(/[^a-z0-9-]+/g, "");
+  const ext = input.screenshotFile.type === "image/png" ? "png" : "jpg";
+  const receiptFileName = `payment-${safeOrderSlug || "receipt"}.${ext}`;
+
+  // 1. Try direct server-side Gmail SMTP first (no third-party outage risk, reliable attachments)
+  let serverSmtpError: string | null = null;
+  try {
+    const serverForm = new FormData();
+    serverForm.append("orderId", input.orderId);
+    serverForm.append("packageName", input.packageName);
+    serverForm.append("quantity", String(Math.max(1, input.quantity ?? 1)));
+    serverForm.append("amountNpr", String(input.amountNpr));
+    serverForm.append("playerUid", input.playerUid);
+    if (input.playerIgn) serverForm.append("playerIgn", input.playerIgn);
+    if (input.identifierLabel) {
+      serverForm.append("identifierLabel", input.identifierLabel);
+    }
+    if (input.secondaryLabel) {
+      serverForm.append("secondaryLabel", input.secondaryLabel);
+    }
+    serverForm.append("customerName", input.customerName);
+    serverForm.append("whatsapp", input.whatsapp);
+    serverForm.append("transactionRef", input.transactionRef);
+    serverForm.append("attachment", input.screenshotFile, receiptFileName);
+
+    const serverRes = await fetch("/api/orders/email", {
+      method: "POST",
+      body: serverForm,
+    });
+
+    const serverJson = (await serverRes.json().catch(() => null)) as {
+      ok?: boolean;
+      configured?: boolean;
+      message?: string;
+      error?: string;
+    } | null;
+
+    if (serverRes.ok && serverJson?.ok) {
+      return {
+        ok: true,
+        status: "sent",
+        message:
+          serverJson.message ||
+          "Order details and payment screenshot sent to Gmail.",
+      };
+    }
+
+    if (serverJson?.configured) {
+      serverSmtpError =
+        serverJson.error || `Server Gmail SMTP failed (${serverRes.status}).`;
+    }
+  } catch {
+    // Fall through to FormSubmit fallback
+  }
+
+  // 2. Fallback to FormSubmit when server SMTP is not configured (or failed)
   const rawTarget = input.recipientGmail
     .trim()
     .replace(/^https?:\/\/formsubmit\.co\/(ajax\/)?/i, "")
     .replace(/^\/+|\/+$/g, "");
   const isFormSubmitToken = /^[a-f0-9]{16,64}$/i.test(rawTarget);
-  const isEmail = rawTarget.includes("@");
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawTarget);
 
   if (!rawTarget || (!isFormSubmitToken && !isEmail)) {
     return {
       ok: false,
-      status: "not_configured",
+      status: serverSmtpError ? "failed" : "not_configured",
       message:
-        "Primary receiving email or FormSubmit token is not configured yet in /ad-min/control → QR & Email.",
+        serverSmtpError ||
+        "Primary receiving email or FormSubmit token is not configured yet in /ad-min/control → QR & Contact.",
     };
   }
 
-  const formData = new FormData();
-  formData.append(
-    "_subject",
-    `New KM TOPUP Order ${input.orderId} — ${input.packageName}`
-  );
-  formData.append("_template", "table");
-  formData.append("_captcha", "false");
-  if (typeof window !== "undefined" && window.location?.href) {
-    formData.append("_url", window.location.href);
-  }
-
-  // Forward copies to optional CC email addresses when configured
-  const ccList = (input.optionalEmails || "")
-    .split(/[,\n;]+/)
-    .map((e) => e.trim())
-    .filter(
-      (e) =>
-        e.includes("@") &&
-        (!isEmail || e.toLowerCase() !== rawTarget.toLowerCase())
+  const buildFormSubmitData = () => {
+    const fd = new FormData();
+    fd.append(
+      "_subject",
+      `New KM TOPUP Order ${input.orderId} — ${input.packageName}`
     );
-  if (ccList.length > 0) {
-    formData.append("_cc", ccList.join(","));
-  }
+    fd.append("_template", "table");
+    fd.append("_captcha", "false");
+    if (typeof window !== "undefined" && window.location?.href) {
+      fd.append("_url", window.location.href);
+    }
 
-  formData.append("Order ID", input.orderId);
-  formData.append("Product", input.packageName);
-  formData.append("Quantity", String(Math.max(1, input.quantity ?? 1)));
-  formData.append(
-    "Amount (NPR)",
-    `NPR ${input.amountNpr.toLocaleString("en-NP")}`
-  );
-  formData.append(input.identifierLabel || "Player / Account ID", input.playerUid);
-  if (input.playerIgn) {
-    formData.append(input.secondaryLabel || "In-Game Name / Note", input.playerIgn);
-  }
-  formData.append("Customer Name", input.customerName);
-  formData.append("WhatsApp / Phone", input.whatsapp);
-  formData.append("Transaction Ref", input.transactionRef);
+    // Forward copies to optional CC email addresses when configured
+    const ccList = (input.optionalEmails || "")
+      .split(/[,\n;]+/)
+      .map((e) => e.trim())
+      .filter(
+        (e) =>
+          e.includes("@") &&
+          (!isEmail || e.toLowerCase() !== rawTarget.toLowerCase())
+      );
+    if (ccList.length > 0) {
+      fd.append("_cc", ccList.join(","));
+    }
 
-  const safeOrderSlug = input.orderId.toLowerCase().replace(/[^a-z0-9-]+/g, "");
-  const ext = input.screenshotFile.type === "image/png" ? "png" : "jpg";
-  formData.append(
-    "attachment",
-    input.screenshotFile,
-    `payment-${safeOrderSlug || "receipt"}.${ext}`
-  );
+    fd.append("Order ID", input.orderId);
+    fd.append("Product", input.packageName);
+    fd.append("Quantity", String(Math.max(1, input.quantity ?? 1)));
+    fd.append("Amount (NPR)", `NPR ${input.amountNpr.toLocaleString("en-NP")}`);
+    fd.append(input.identifierLabel || "Player / Account ID", input.playerUid);
+    if (input.playerIgn) {
+      fd.append(input.secondaryLabel || "In-Game Name / Note", input.playerIgn);
+    }
+    fd.append("Customer Name", input.customerName);
+    fd.append("WhatsApp / Phone", input.whatsapp);
+    fd.append("Transaction Ref", input.transactionRef);
+    fd.append("attachment", input.screenshotFile, receiptFileName);
+    return fd;
+  };
 
+  // Preserve '@' in email path segments; FormSubmit expects /ajax/user@gmail.com (not %40)
+  const safePathTarget = rawTarget
+    .split("@")
+    .map((part) => encodeURIComponent(part))
+    .join("@");
+
+  // 2a. Try FormSubmit's CORS-enabled /ajax/ endpoint first
   try {
-    // Submit to FormSubmit's native multipart file-upload endpoint (NOT /ajax/),
-    // which reliably delivers binary image attachments to Gmail without leaving the page.
-    const res = await fetch(
-      `https://formsubmit.co/${encodeURIComponent(rawTarget)}`,
+    const ajaxRes = await fetch(
+      `https://formsubmit.co/ajax/${safePathTarget}`,
       {
         method: "POST",
-        body: formData,
-        redirect: "manual",
+        headers: { Accept: "application/json" },
+        body: buildFormSubmitData(),
       }
     );
 
-    // 3xx redirect to FormSubmit's thank-you page confirms the POST & attachment were accepted
-    if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) {
+    if (ajaxRes.status >= 500) {
+      return {
+        ok: false,
+        status: "failed",
+        message:
+          serverSmtpError ||
+          `FormSubmit is currently unreachable (HTTP ${ajaxRes.status}). Configure GMAIL_USER & GMAIL_APP_PASSWORD for direct Gmail delivery.`,
+      };
+    }
+
+    const ajaxJson = (await ajaxRes.json().catch(() => null)) as {
+      success?: boolean | string;
+      message?: string;
+    } | null;
+
+    if (
+      ajaxRes.ok &&
+      (ajaxJson?.success === true || ajaxJson?.success === "true")
+    ) {
       return {
         ok: true,
         status: "sent",
         message: "Order details and payment screenshot sent to email.",
+      };
+    }
+
+    const msgLower = String(ajaxJson?.message || "").toLowerCase();
+    if (
+      msgLower.includes("activate") ||
+      msgLower.includes("needs activation")
+    ) {
+      return {
+        ok: false,
+        status: "failed",
+        message:
+          "FormSubmit needs one-time activation in your Gmail inbox before emails are delivered.",
+      };
+    }
+  } catch {
+    // Fall through to native multipart endpoint attempt
+  }
+
+  // 2b. Secondary fallback to FormSubmit's standard multipart endpoint
+  try {
+    const res = await fetch(`https://formsubmit.co/${safePathTarget}`, {
+      method: "POST",
+      body: buildFormSubmitData(),
+      redirect: "manual",
+    });
+
+    if (
+      res.type === "opaqueredirect" ||
+      (res.status >= 300 && res.status < 400)
+    ) {
+      return {
+        ok: true,
+        status: "sent",
+        message: "Order details and payment screenshot sent to email.",
+      };
+    }
+
+    if (res.status >= 500) {
+      return {
+        ok: false,
+        status: "failed",
+        message:
+          serverSmtpError ||
+          `FormSubmit server is down (HTTP ${res.status}). Configure GMAIL_USER & GMAIL_APP_PASSWORD for direct Gmail delivery.`,
       };
     }
 
@@ -385,7 +503,7 @@ export async function sendOrderScreenshotToGmail(
         ok: false,
         status: "failed",
         message:
-          "FormSubmit rejected the request origin. Test on your deployed Vercel URL or localhost.",
+          "FormSubmit rejected the request origin. Test on your deployed URL or configure direct Gmail SMTP.",
       };
     }
 
@@ -400,13 +518,17 @@ export async function sendOrderScreenshotToGmail(
     return {
       ok: false,
       status: "failed",
-      message: `Email delivery failed (${res.status}). Check your FormSubmit token in QR & Email.`,
+      message:
+        serverSmtpError ||
+        `Email delivery failed (${res.status}). Check your Gmail settings in QR & Contact.`,
     };
   } catch {
     return {
       ok: false,
       status: "failed",
-      message: "Network error while sending payment screenshot to email.",
+      message:
+        serverSmtpError ||
+        "Network error while sending payment screenshot to email (FormSubmit may be down).",
     };
   }
 }

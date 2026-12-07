@@ -227,6 +227,12 @@ export function AdminDashboard() {
 
   // Backup feedback
   const [backupMessage, setBackupMessage] = useState("");
+  const [smtpStatus, setSmtpStatus] = useState<{
+    checked: boolean;
+    smtpConfigured: boolean;
+    smtpUser?: string;
+  }>({ checked: false, smtpConfigured: false });
+  const [testingEmail, setTestingEmail] = useState(false);
 
   const backupInputRef = useRef<HTMLInputElement>(null);
   const fonepayFileRef = useRef<HTMLInputElement>(null);
@@ -275,6 +281,30 @@ export function AdminDashboard() {
       setLoadingTeam(false);
     }
   }, [refreshSession]);
+
+  useEffect(() => {
+    if (!sessionUser) return;
+    let active = true;
+    void fetch("/api/orders/email", {
+      credentials: "same-origin",
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { smtpConfigured?: boolean; smtpUser?: string } | null) => {
+        if (!active || !data) return;
+        setSmtpStatus({
+          checked: true,
+          smtpConfigured: Boolean(data.smtpConfigured),
+          smtpUser: data.smtpUser,
+        });
+      })
+      .catch(() => {
+        // non-blocking
+      });
+    return () => {
+      active = false;
+    };
+  }, [sessionUser]);
 
   // Periodically verify the active admin session and pull fresh customer orders
   // so password changes kick other devices and new orders appear live.
@@ -2395,7 +2425,8 @@ export function AdminDashboard() {
                     />
                     <button
                       type="button"
-                      onClick={() => {
+                      disabled={testingEmail}
+                      onClick={async () => {
                         const cleanTarget = draftSettings.orderGmail
                           .trim()
                           .replace(/^https?:\/\/formsubmit\.co\/(ajax\/)?/i, "")
@@ -2411,11 +2442,59 @@ export function AdminDashboard() {
                           return;
                         }
                         updateSettings(draftSettings);
+
+                        if (smtpStatus.smtpConfigured) {
+                          setTestingEmail(true);
+                          try {
+                            const res = await fetch("/api/orders/email", {
+                              method: "POST",
+                              credentials: "same-origin",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                mode: "test",
+                                recipient: cleanTarget,
+                                optionalEmails: draftSettings.optionalEmails,
+                                brandName: draftSettings.brandName,
+                              }),
+                            });
+                            const data = (await res
+                              .json()
+                              .catch(() => null)) as {
+                              ok?: boolean;
+                              message?: string;
+                              error?: string;
+                            } | null;
+                            if (res.ok && data?.ok) {
+                              showNotice(
+                                data.message ||
+                                  "Test email sent directly to your Gmail inbox.",
+                                "success"
+                              );
+                            } else {
+                              showNotice(
+                                data?.error ||
+                                  "Could not send test email via Gmail SMTP.",
+                                "danger"
+                              );
+                            }
+                          } catch {
+                            showNotice(
+                              "Network error while sending test email.",
+                              "danger"
+                            );
+                          } finally {
+                            setTestingEmail(false);
+                          }
+                          return;
+                        }
+
+                        const safePathTarget = cleanTarget
+                          .split("@")
+                          .map((part) => encodeURIComponent(part))
+                          .join("@");
                         const form = document.createElement("form");
                         form.method = "POST";
-                        form.action = `https://formsubmit.co/${encodeURIComponent(
-                          cleanTarget
-                        )}`;
+                        form.action = `https://formsubmit.co/${safePathTarget}`;
                         form.target = "_blank";
                         form.style.display = "none";
 
@@ -2460,15 +2539,21 @@ export function AdminDashboard() {
                         document.body.removeChild(form);
 
                         showNotice(
-                          "Activation sent. Open your Gmail inbox, click Activate Form, then click Save changes.",
+                          "Activation sent via FormSubmit. If FormSubmit is down, set GMAIL_USER and GMAIL_APP_PASSWORD in your server env for direct Gmail delivery.",
                           "info"
                         );
                       }}
-                      className="h-10 shrink-0 inline-flex items-center justify-center gap-1.5 theme-control border border-[var(--accent)]/40 bg-[var(--accent)]/12 px-3.5 text-xs font-medium text-[var(--accent-ink)] hover:bg-[var(--accent)]/20"
+                      className="h-10 shrink-0 inline-flex items-center justify-center gap-1.5 theme-control border border-[var(--accent)]/40 bg-[var(--accent)]/12 px-3.5 text-xs font-medium text-[var(--accent-ink)] hover:bg-[var(--accent)]/20 disabled:opacity-60"
                     >
                       <EnvelopeSimpleIcon size={14} />
-                      Connect Gmail
-                      <ArrowSquareOutIcon size={12} />
+                      {testingEmail
+                        ? "Sending..."
+                        : smtpStatus.smtpConfigured
+                          ? "Send Test Email"
+                          : "Connect Gmail"}
+                      {!smtpStatus.smtpConfigured && (
+                        <ArrowSquareOutIcon size={12} />
+                      )}
                     </button>
                   </div>
                   {(() => {
@@ -2512,7 +2597,9 @@ export function AdminDashboard() {
                     );
                   })()}
                   <p className="text-[11px] text-[var(--text-muted)]">
-                    After adding a new Gmail, click Connect Gmail and confirm the activation email once.
+                    {smtpStatus.smtpConfigured
+                      ? `Direct Gmail SMTP active (${smtpStatus.smtpUser}). Orders and screenshots send directly to Gmail without relying on FormSubmit.`
+                      : "Recommended: add GMAIL_USER and GMAIL_APP_PASSWORD in your Vercel / .env.local variables for direct Gmail delivery (FormSubmit is used only as a fallback and can go offline)."}
                   </p>
                 </div>
 

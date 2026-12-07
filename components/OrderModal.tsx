@@ -328,6 +328,9 @@ export function OrderModal({
       screenshotFile: fileToSend,
     }).then((gmailResult) => {
       setOrderGmailDelivery(order.id, gmailResult.status);
+      if (!gmailResult.ok) {
+        console.warn("[OrderModal] Gmail receipt delivery issue:", gmailResult.message);
+      }
     });
   };
 
