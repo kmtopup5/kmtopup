@@ -18,7 +18,7 @@
     "gmailRecipient": "kmtopup5@gmail.com",
     "status": "rejected",
     "createdAt": "2026-12-08T09:22:49.009Z",
-    "updatedAt": "2026-12-08T09:27:46.197Z",
+    "updatedAt": "2026-12-08T09:28:12.371Z",
     "statusHistory": [
       {
         "status": "pending",
@@ -31,7 +31,7 @@
         "timestamp": "2026-12-08T09:27:46.197Z"
       }
     ],
-    "statusNote": "Details not match"
+    "statusNote": "Payment are not verified"
   },
   {
     "id": "KMT-261208-3865",
