@@ -16,16 +16,22 @@
     "screenshotFileName": "16622.jpg",
     "gmailDeliveryStatus": "sending",
     "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "pending",
+    "status": "rejected",
     "createdAt": "2026-12-08T11:48:31.545Z",
-    "updatedAt": "2026-12-08T11:48:32.179Z",
+    "updatedAt": "2026-12-08T11:49:56.666Z",
     "statusHistory": [
       {
         "status": "pending",
         "note": "Order received and awaiting manual verification.",
         "timestamp": "2026-12-08T11:48:31.545Z"
+      },
+      {
+        "status": "rejected",
+        "note": "Fack payment please sir top up hanne vaya real payment garnus",
+        "timestamp": "2026-12-08T11:49:56.666Z"
       }
-    ]
+    ],
+    "statusNote": "Fack payment please sir top up hanne vaya real payment garnus"
   },
   {
     "id": "KMT-261208-4653",
