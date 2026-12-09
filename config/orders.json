@@ -16,16 +16,22 @@
     "screenshotFileName": "km-topup-fonepay-qr-1.jpg",
     "gmailDeliveryStatus": "sending",
     "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "pending",
+    "status": "rejected",
     "createdAt": "2026-12-09T13:36:16.468Z",
-    "updatedAt": "2026-12-09T13:36:17.918Z",
+    "updatedAt": "2026-12-09T13:37:38.358Z",
     "statusHistory": [
       {
         "status": "pending",
         "note": "Order received and awaiting manual verification.",
         "timestamp": "2026-12-09T13:36:16.468Z"
+      },
+      {
+        "status": "rejected",
+        "note": "Fack order",
+        "timestamp": "2026-12-09T13:37:38.358Z"
       }
-    ]
+    ],
+    "statusNote": "Fack order"
   },
   {
     "id": "KMT-261209-1301",
