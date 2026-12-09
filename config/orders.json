@@ -260,40 +260,6 @@
     "statusNote": "50 💎 delivered to 10703034459."
   },
   {
-    "id": "KMT-261208-4653",
-    "packageId": "prod-mx9id13p",
-    "packageName": "25💎",
-    "category": "free-fire-diamonds",
-    "quantity": 1,
-    "amountNpr": 30,
-    "playerUid": "10420823386",
-    "playerIgn": "Free fire",
-    "identifierLabel": "Free Fire Player ID",
-    "customerName": "Sudip tmg",
-    "whatsapp": "9768970146",
-    "paymentMethod": "fonepay_qr",
-    "transactionRef": "1425",
-    "screenshotFileName": "16622.jpg",
-    "gmailDeliveryStatus": "sending",
-    "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "rejected",
-    "createdAt": "2026-12-08T11:47:35.162Z",
-    "updatedAt": "2026-12-08T11:50:14.438Z",
-    "statusHistory": [
-      {
-        "status": "pending",
-        "note": "Order received and awaiting manual verification.",
-        "timestamp": "2026-12-08T11:47:35.162Z"
-      },
-      {
-        "status": "rejected",
-        "note": "Fack payment",
-        "timestamp": "2026-12-08T11:50:14.438Z"
-      }
-    ],
-    "statusNote": "Fack payment"
-  },
-  {
     "id": "KMT-261208-6623",
     "packageId": "ff-100",
     "packageName": "115 💎  × 2",
