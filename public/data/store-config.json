@@ -15,7 +15,7 @@
   "phoneNumber": "+977 9843052712",
   "whatsappNumber": "+977 9843985902",
   "telegramHandle": "@kmtopup",
-  "facebookUrl": "https://facebook.com",
+  "facebookUrl": "https://www.facebook.com/share/1ccPFiMZyR/",
   "instagramUrl": "",
   "tiktokUrl": "https://vt.tiktok.com/ZSscTVSFq/",
   "youtubeUrl": "https://youtube.com",
@@ -123,7 +123,7 @@
       "id": "social-facebook",
       "platform": "facebook",
       "label": "Facebook",
-      "url": "https://facebook.com"
+      "url": "https://www.facebook.com/share/1ccPFiMZyR/"
     },
     {
       "id": "social-youtube",
