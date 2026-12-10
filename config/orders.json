@@ -16,16 +16,22 @@
     "screenshotFileName": "inbound7595483730757146050.jpg",
     "gmailDeliveryStatus": "sending",
     "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "pending",
+    "status": "rejected",
     "createdAt": "2026-12-10T13:25:58.995Z",
-    "updatedAt": "2026-12-10T13:26:00.686Z",
+    "updatedAt": "2026-12-10T13:28:12.416Z",
     "statusHistory": [
       {
         "status": "pending",
         "note": "Order received and awaiting manual verification.",
         "timestamp": "2026-12-10T13:25:58.995Z"
+      },
+      {
+        "status": "rejected",
+        "note": "Madarchod",
+        "timestamp": "2026-12-10T13:28:12.416Z"
       }
-    ]
+    ],
+    "statusNote": "Madarchod"
   },
   {
     "id": "KMT-261210-3704",
