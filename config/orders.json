@@ -16,16 +16,22 @@
     "screenshotFileName": "inbound782729579336266072.jpg",
     "gmailDeliveryStatus": "sending",
     "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "pending",
+    "status": "rejected",
     "createdAt": "2026-12-10T15:20:01.235Z",
-    "updatedAt": "2026-12-10T15:20:03.210Z",
+    "updatedAt": "2026-12-10T15:22:06.206Z",
     "statusHistory": [
       {
         "status": "pending",
         "note": "Order received and awaiting manual verification.",
         "timestamp": "2026-12-10T15:20:01.235Z"
+      },
+      {
+        "status": "rejected",
+        "note": "Fack payment",
+        "timestamp": "2026-12-10T15:22:06.206Z"
       }
-    ]
+    ],
+    "statusNote": "Fack payment"
   },
   {
     "id": "KMT-261210-1382",
