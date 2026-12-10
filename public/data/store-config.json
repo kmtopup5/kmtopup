@@ -34,6 +34,13 @@
   "siteKillSwitch": false,
   "storefrontLatestOrders": [
     {
+      "id": "KMT-261210-1382",
+      "customerInitial": "S",
+      "packageName": "Level-Up Pass",
+      "amountNpr": 540,
+      "timeLabel": "Just now"
+    },
+    {
       "id": "KMT-261210-3704",
       "customerInitial": "V",
       "packageName": "Weekly Membership",
@@ -109,48 +116,6 @@
       "packageName": "Weekly Membership",
       "amountNpr": 195,
       "timeLabel": "Completed"
-    },
-    {
-      "id": "KMT-261205-6695",
-      "customerInitial": "T",
-      "packageName": "Weekly Membership",
-      "amountNpr": 195,
-      "timeLabel": "Completed"
-    },
-    {
-      "id": "sf-ord-1",
-      "customerInitial": "S",
-      "packageName": "310 Diamonds",
-      "amountNpr": 460,
-      "timeLabel": "5m ago"
-    },
-    {
-      "id": "sf-ord-2",
-      "customerInitial": "R",
-      "packageName": "Weekly Membership",
-      "amountNpr": 235,
-      "timeLabel": "14m ago"
-    },
-    {
-      "id": "sf-ord-3",
-      "customerInitial": "A",
-      "packageName": "660 UC",
-      "amountNpr": 1420,
-      "timeLabel": "28m ago"
-    },
-    {
-      "id": "sf-ord-4",
-      "customerInitial": "P",
-      "packageName": "172 Diamonds (MLBB)",
-      "amountNpr": 415,
-      "timeLabel": "42m ago"
-    },
-    {
-      "id": "sf-ord-6",
-      "customerInitial": "N",
-      "packageName": "Level-Up Pass",
-      "amountNpr": 540,
-      "timeLabel": "1h ago"
     }
   ],
   "socialLinks": [
