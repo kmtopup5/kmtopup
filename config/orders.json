@@ -39,40 +39,6 @@
     "statusNote": "Weekly Pass delivered to 7270223988."
   },
   {
-    "id": "KMT-261209-3096",
-    "packageId": "pubg-60",
-    "packageName": "60 UC",
-    "category": "pubg-uc",
-    "quantity": 1,
-    "amountNpr": 150,
-    "playerUid": "52018649651",
-    "playerIgn": "TigerDanish",
-    "identifierLabel": "PUBG Character ID",
-    "customerName": "Dhhfhf",
-    "whatsapp": "9747915837",
-    "paymentMethod": "fonepay_qr",
-    "transactionRef": "98367367",
-    "screenshotFileName": "screenshot-20261209-135848.jpg",
-    "gmailDeliveryStatus": "sending",
-    "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "rejected",
-    "createdAt": "2026-12-09T15:36:19.010Z",
-    "updatedAt": "2026-12-09T16:01:38.751Z",
-    "statusHistory": [
-      {
-        "status": "pending",
-        "note": "Order received and awaiting manual verification.",
-        "timestamp": "2026-12-09T15:36:19.010Z"
-      },
-      {
-        "status": "rejected",
-        "note": "..",
-        "timestamp": "2026-12-09T16:01:38.751Z"
-      }
-    ],
-    "statusNote": ".."
-  },
-  {
     "id": "KMT-261209-1348",
     "packageId": "pass-weekly",
     "packageName": "Weekly Membership",
