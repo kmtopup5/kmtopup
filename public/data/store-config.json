@@ -34,6 +34,13 @@
   "siteKillSwitch": false,
   "storefrontLatestOrders": [
     {
+      "id": "KMT-261210-3725",
+      "customerInitial": "B",
+      "packageName": "Weekly Membership",
+      "amountNpr": 195,
+      "timeLabel": "Just now"
+    },
+    {
       "id": "KMT-261210-1382",
       "customerInitial": "S",
       "packageName": "Level-Up Pass",
@@ -105,13 +112,6 @@
     },
     {
       "id": "KMT-261205-9484",
-      "customerInitial": "M",
-      "packageName": "Weekly Membership",
-      "amountNpr": 195,
-      "timeLabel": "Completed"
-    },
-    {
-      "id": "KMT-261205-9190",
       "customerInitial": "M",
       "packageName": "Weekly Membership",
       "amountNpr": 195,
