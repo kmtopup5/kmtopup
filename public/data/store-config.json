@@ -178,5 +178,6 @@
       "label": "TikTok",
       "url": "https://vt.tiktok.com/ZSscTVSFq/"
     }
-  ]
+  ],
+  "autoAddCompletedOrders": true
 }
