@@ -15,6 +15,7 @@ const PRIVATE_DISALLOW = [
   "/api/auth",
   "/api/team",
   "/api/orders",
+  "/api/cms/data",
   "/api/cms/publish",
   "/api/cms/admin-manifest",
 ];

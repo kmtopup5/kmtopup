@@ -5,7 +5,7 @@ import type {
   TopUpPackage,
 } from "@/lib/types";
 
-export const CANONICAL_SITE_URL = "https://kmtopup.net";
+export const CANONICAL_SITE_URL = "https://www.kmtopup.net";
 
 export function getSiteOrigin(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
