@@ -16,16 +16,22 @@
     "screenshotFileName": "1000237176.jpg",
     "gmailDeliveryStatus": "sending",
     "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "pending",
+    "status": "rejected",
     "createdAt": "2026-12-11T03:58:28.949Z",
-    "updatedAt": "2026-12-11T03:58:29.146Z",
+    "updatedAt": "2026-12-11T03:59:30.050Z",
     "statusHistory": [
       {
         "status": "pending",
         "note": "Order received and awaiting manual verification.",
         "timestamp": "2026-12-11T03:58:28.949Z"
+      },
+      {
+        "status": "rejected",
+        "note": "Muji dai",
+        "timestamp": "2026-12-11T03:59:30.050Z"
       }
-    ]
+    ],
+    "statusNote": "Muji dai"
   },
   {
     "id": "KMT-261211-3775",
