@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import sharp from "sharp";
-import { readCmsBinaryFile, readCmsJsonFile } from "@/lib/serverGithub";
+import { readCmsBinaryFile } from "@/lib/serverCmsMedia";
+import { readCmsJsonFile } from "@/lib/serverGithub";
 import type { PublicStoreConfig } from "@/lib/types";
 
 const ALLOWED_SIZES = new Set([32, 48, 64, 96, 144, 180, 192, 512]);
 const ICON_CACHE_CONTROL =
-  "public, max-age=3600, s-maxage=300, stale-while-revalidate=86400";
+  "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800";
 
 function wrapPngAsIco(png: Buffer, size: number): Buffer {
   const header = Buffer.alloc(22);

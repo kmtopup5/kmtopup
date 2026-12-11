@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { getActivePromotions, getDefaultProContent } from "@/lib/promotions";
-import { readCmsBinaryFile, readCmsJsonFile } from "@/lib/serverGithub";
+import { readCmsBinaryFile } from "@/lib/serverCmsMedia";
+import { readCmsJsonFile } from "@/lib/serverGithub";
 import type { Promotion, PublicStoreConfig } from "@/lib/types";
 
 const OG_W = 1200;

@@ -24,7 +24,7 @@ export interface CachedCmsBundle {
 
 export async function getCachedCmsBundle(): Promise<CachedCmsBundle> {
   "use cache";
-  cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
   cacheTag("cms-data");
 
   let settings: StoreSettings = DEFAULT_SETTINGS;

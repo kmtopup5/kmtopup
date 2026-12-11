@@ -8,6 +8,22 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  outputFileTracingExcludes: {
+    "/*": [
+      "./node_modules/@img/sharp-wasm32/**/*",
+    ],
+    "/api/cms/icon": [
+      "./public/images/products/**/*",
+      "./public/images/promos/**/*",
+      "./public/images/categories/**/*",
+      "./public/images/social/**/*",
+    ],
+    "/api/cms/og": [
+      "./public/images/products/**/*",
+      "./public/images/categories/**/*",
+      "./public/images/social/**/*",
+    ],
+  },
   async headers() {
     return [
       {

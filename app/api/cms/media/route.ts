@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import sharp from "sharp";
-import { readCmsBinaryFile } from "@/lib/serverGithub";
+import { readCmsBinaryFile } from "@/lib/serverCmsMedia";
 
 const ALLOWED_WIDTHS = [64, 96, 128, 192, 256, 320, 480, 640, 960, 1280];
 

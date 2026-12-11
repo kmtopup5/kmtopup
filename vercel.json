@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "echo \"$VERCEL_GIT_COMMIT_MESSAGE\" | grep -qiE '\\[skip ci\\]|^(order|sync|team|storefront)[:(]' && exit 0 || exit 1"
+}

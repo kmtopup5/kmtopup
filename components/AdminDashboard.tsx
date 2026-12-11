@@ -313,12 +313,12 @@ export function AdminDashboard() {
 
     const checkSessionAndOrders = () => {
       if (document.visibilityState === "visible") {
+        // refreshSession already triggers refreshOrders when authenticated
         void refreshSession();
-        void refreshOrders();
       }
     };
 
-    const intervalId = window.setInterval(checkSessionAndOrders, 20000);
+    const intervalId = window.setInterval(checkSessionAndOrders, 60000);
     window.addEventListener("focus", checkSessionAndOrders);
     document.addEventListener("visibilitychange", checkSessionAndOrders);
 
@@ -327,7 +327,7 @@ export function AdminDashboard() {
       window.removeEventListener("focus", checkSessionAndOrders);
       document.removeEventListener("visibilitychange", checkSessionAndOrders);
     };
-  }, [sessionUser, refreshSession, refreshOrders]);
+  }, [sessionUser, refreshSession]);
 
   const promoStats = useMemo(
     () => getPromotionStats(promotions, nowMs),

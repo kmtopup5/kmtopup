@@ -1,9 +1,9 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { getSessionUser, isHiddenOperatorEmail } from "@/lib/serverAuth";
+import { publishCmsFromServer } from "@/lib/serverCmsPublish";
 import {
   getServerCmsStatus,
-  publishCmsFromServer,
   readCmsJsonFile,
 } from "@/lib/serverGithub";
 import type {
