@@ -49,10 +49,11 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const singleId = searchParams.get("id")?.trim();
   const multiIds = searchParams.get("ids")?.trim();
+  const bypassCache = searchParams.get("fresh") === "1";
 
   const user = await getSessionUser();
   if (user) {
-    const orders = await readAllServerOrders();
+    const orders = await readAllServerOrders({ bypassCache });
     return NextResponse.json({ orders });
   }
 

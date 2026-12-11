@@ -1565,7 +1565,7 @@ export function AdminDashboard() {
                     onClick={async () => {
                       setRefreshingOrders(true);
                       try {
-                        await refreshOrders();
+                        await refreshOrders(true);
                       } finally {
                         setRefreshingOrders(false);
                       }
@@ -1579,6 +1579,19 @@ export function AdminDashboard() {
                   </button>
                 </div>
               </div>
+
+              <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                <span className="font-medium text-[var(--text-secondary)]">
+                  Note:
+                </span>{" "}
+                Newly submitted orders can take 10–30 seconds to appear in this
+                list.{" "}
+                <span className="text-[#e5a93c]">
+                  If an order does not appear after 30 seconds, click Refresh
+                  and check your email inbox or payment receipt before taking
+                  action.
+                </span>
+              </p>
 
               {filteredOrders.length === 0 ? (
                 <div className="theme-inner border border-dashed border-[var(--border-strong)] bg-[var(--bg-card)] py-14 text-center">

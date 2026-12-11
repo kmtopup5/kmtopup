@@ -21,6 +21,7 @@ import {
 } from "@/lib/catalog";
 import { resolveCmsMediaUrl, syncStoreViaServerApi } from "@/lib/githubCms";
 import {
+  applyOrderButtonStates,
   clearNotifications as clearStoredNotifications,
   createOrder as createStoredOrder,
   deleteOrder as deleteStoredOrder,
@@ -125,7 +126,7 @@ interface StoreContextValue {
   ) => Promise<{ ok: boolean; error?: string }>;
   logoutAdmin: () => Promise<void>;
   refreshSession: () => Promise<void>;
-  refreshOrders: () => Promise<void>;
+  refreshOrders: (forceFresh?: boolean) => Promise<void>;
   importBackup: (raw: string) => { ok: boolean; error?: string };
 }
 
@@ -372,10 +373,11 @@ export function StoreProvider({
   );
 
   const orderMutationSeqRef = useRef(0);
-  const refreshOrders = useCallback(async () => {
+  const refreshOrders = useCallback(async (forceFresh = false) => {
     const seqAtStart = orderMutationSeqRef.current;
     try {
-      const res = await fetch("/api/orders", {
+      const url = forceFresh ? "/api/orders?fresh=1" : "/api/orders";
+      const res = await fetch(url, {
         credentials: "same-origin",
         cache: "no-store",
       });
@@ -385,8 +387,11 @@ export function StoreProvider({
         Array.isArray(data.orders) &&
         orderMutationSeqRef.current === seqAtStart
       ) {
-        saveStoredOrders(data.orders);
-        setOrders(data.orders);
+        const reconciled = applyOrderButtonStates(data.orders, {
+          reconcileWithServer: true,
+        });
+        saveStoredOrders(reconciled);
+        setOrders(reconciled);
       }
     } catch {
       // ignore transient network errors
@@ -622,8 +627,11 @@ export function StoreProvider({
             storefrontLatestOrders?: StorefrontOrderItem[];
           } | null;
           if (data?.orders) {
-            saveStoredOrders(data.orders);
-            setOrders(data.orders);
+            const reconciled = applyOrderButtonStates(data.orders, {
+              reconcileWithServer: true,
+            });
+            saveStoredOrders(reconciled);
+            setOrders(reconciled);
           }
           if (Array.isArray(data?.storefrontLatestOrders)) {
             const currentSettings = getSettings();
@@ -679,8 +687,11 @@ export function StoreProvider({
             orders?: Order[];
           } | null;
           if (data?.orders) {
-            saveStoredOrders(data.orders);
-            setOrders(data.orders);
+            const reconciled = applyOrderButtonStates(data.orders, {
+              reconcileWithServer: true,
+            });
+            saveStoredOrders(reconciled);
+            setOrders(reconciled);
           }
         })
         .catch(() => {

@@ -28,7 +28,18 @@ const KEYS = {
   lastSyncedAt: "km_topup_last_synced_at_v1",
   savedSnapshot: "km_topup_saved_snapshot_v1",
   myOrderIds: "km_topup_my_order_ids_v3",
+  orderButtonState: "km_topup_order_button_state_v1",
 } as const;
+
+const ORDER_BUTTON_STATE_TTL_MS = 90_000; // 90s auto-expiry so remote sheet always stays authoritative
+
+export interface LocalOrderButtonState {
+  status?: OrderStatus;
+  statusNote?: string;
+  deleted?: boolean;
+  updatedAt: string;
+  expiresAt: number;
+}
 
 export type DirtyArea = "categories" | "products" | "promotions" | "settings";
 
@@ -260,6 +271,150 @@ export function markRemoteSyncedNow(snapshot?: CmsSnapshot): void {
   notifyStoreChanged();
 }
 
+function writeOrderButtonStates(
+  states: Record<string, LocalOrderButtonState>
+): void {
+  if (!isBrowser()) return;
+  try {
+    if (Object.keys(states).length === 0) {
+      window.localStorage.removeItem(KEYS.orderButtonState);
+    } else {
+      window.localStorage.setItem(KEYS.orderButtonState, JSON.stringify(states));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function readOrderButtonStates(): Record<string, LocalOrderButtonState> {
+  const raw = readLocalJson<Record<string, LocalOrderButtonState>>(
+    KEYS.orderButtonState,
+    {}
+  );
+  const now = Date.now();
+  const active: Record<string, LocalOrderButtonState> = {};
+  let changed = false;
+
+  for (const [id, entry] of Object.entries(raw)) {
+    if (entry && typeof entry.expiresAt === "number" && entry.expiresAt > now) {
+      active[id] = entry;
+    } else {
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    writeOrderButtonStates(active);
+  }
+  return active;
+}
+
+export function setOrderButtonStatusState(
+  orderId: string,
+  status: OrderStatus,
+  statusNote?: string
+): void {
+  if (!isBrowser() || !orderId) return;
+  const states = readOrderButtonStates();
+  const now = Date.now();
+  states[orderId] = {
+    status,
+    statusNote,
+    updatedAt: new Date(now).toISOString(),
+    expiresAt: now + ORDER_BUTTON_STATE_TTL_MS,
+  };
+  writeOrderButtonStates(states);
+}
+
+export function setOrderButtonDeletedState(orderId: string): void {
+  if (!isBrowser() || !orderId) return;
+  const states = readOrderButtonStates();
+  const now = Date.now();
+  // Replaces any previous Approve/Complete/Reject button state for this order
+  states[orderId] = {
+    deleted: true,
+    updatedAt: new Date(now).toISOString(),
+    expiresAt: now + ORDER_BUTTON_STATE_TTL_MS,
+  };
+  writeOrderButtonStates(states);
+}
+
+export function clearOrderButtonState(orderId: string): void {
+  if (!isBrowser() || !orderId) return;
+  const states = readOrderButtonStates();
+  if (orderId in states) {
+    delete states[orderId];
+    writeOrderButtonStates(states);
+  }
+}
+
+/**
+ * Overlays locally saved button actions ONLY for specific orders pressed by this
+ * user so refreshes never glitch back to a stale remote state. Automatically
+ * removes entries once the backend matches, once a deleted order disappears from
+ * the server list, or once the 90s TTL expires.
+ */
+export function applyOrderButtonStates(
+  incomingOrders: Order[],
+  options?: { reconcileWithServer?: boolean }
+): Order[] {
+  const states = readOrderButtonStates();
+  const stateKeys = Object.keys(states);
+  if (stateKeys.length === 0) return incomingOrders;
+
+  const reconcile = Boolean(options?.reconcileWithServer);
+  const incomingIds = new Set(incomingOrders.map((o) => o.id));
+  let dirty = false;
+
+  const result: Order[] = [];
+  for (const order of incomingOrders) {
+    const override = states[order.id];
+    if (!override) {
+      result.push(order);
+      continue;
+    }
+
+    if (override.deleted) {
+      // Keep hidden until the server confirms deletion or TTL expires
+      continue;
+    }
+
+    if (override.status) {
+      if (reconcile && order.status === override.status) {
+        // Backend now reflects this button press; clear local override
+        delete states[order.id];
+        dirty = true;
+        result.push(order);
+      } else {
+        result.push({
+          ...order,
+          status: override.status,
+          statusNote: override.statusNote ?? order.statusNote,
+          updatedAt: override.updatedAt || order.updatedAt,
+        });
+      }
+      continue;
+    }
+
+    result.push(order);
+  }
+
+  if (reconcile) {
+    // Clean up deleted-order button states once the order is gone from the server
+    for (const id of Object.keys(states)) {
+      if (states[id]?.deleted && !incomingIds.has(id)) {
+        delete states[id];
+        dirty = true;
+      }
+    }
+  }
+
+  if (dirty) {
+    writeOrderButtonStates(states);
+  }
+  return result;
+}
+
 export function getOrders(): Order[] {
   const stored = readLocalJson<Order[] | null>(KEYS.orders, null);
   if (!stored) {
@@ -273,7 +428,7 @@ export function getOrders(): Order[] {
       // ignore storage errors
     }
   }
-  return cleaned;
+  return applyOrderButtonStates(cleaned);
 }
 
 export function saveOrders(orders: Order[]): boolean {
@@ -439,6 +594,7 @@ export function updateOrderStatus(
   };
 
   const nextOrders = orders.map((o) => (o.id === orderId ? updated : o));
+  setOrderButtonStatusState(orderId, status, finalNote);
   saveOrders(nextOrders);
 
   const titles: Record<OrderStatus, string> = {
@@ -474,6 +630,7 @@ export function updateOrderGmailDelivery(
 }
 
 export function deleteOrder(orderId: string): void {
+  setOrderButtonDeletedState(orderId);
   const orders = getOrders().filter((o) => o.id !== orderId);
   saveOrders(orders);
 }
