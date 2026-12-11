@@ -76,40 +76,6 @@
     "statusNote": "Weekly Membership delivered to 5297341648."
   },
   {
-    "id": "KMT-261210-8449",
-    "packageId": "pass-monthly",
-    "packageName": "Monthly Membership",
-    "category": "passes-memberships",
-    "quantity": 1,
-    "amountNpr": 980,
-    "playerUid": "9705290128",
-    "playerIgn": "अस्मिता मगर",
-    "identifierLabel": "Free Fire Player ID",
-    "customerName": "हेमराज मगर",
-    "whatsapp": "2220000000",
-    "paymentMethod": "fonepay_qr",
-    "transactionRef": "यमराज मगर",
-    "screenshotFileName": "inbound782729579336266072.jpg",
-    "gmailDeliveryStatus": "sending",
-    "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "rejected",
-    "createdAt": "2026-12-10T15:20:01.235Z",
-    "updatedAt": "2026-12-10T15:22:06.206Z",
-    "statusHistory": [
-      {
-        "status": "pending",
-        "note": "Order received and awaiting manual verification.",
-        "timestamp": "2026-12-10T15:20:01.235Z"
-      },
-      {
-        "status": "rejected",
-        "note": "Fack payment",
-        "timestamp": "2026-12-10T15:22:06.206Z"
-      }
-    ],
-    "statusNote": "Fack payment"
-  },
-  {
     "id": "KMT-261210-1382",
     "packageId": "pass-levelup",
     "packageName": "Level-Up Pass",
