@@ -371,7 +371,9 @@ export function StoreProvider({
     [syncFromStorage]
   );
 
+  const orderMutationSeqRef = useRef(0);
   const refreshOrders = useCallback(async () => {
+    const seqAtStart = orderMutationSeqRef.current;
     try {
       const res = await fetch("/api/orders", {
         credentials: "same-origin",
@@ -379,7 +381,10 @@ export function StoreProvider({
       });
       if (!res.ok) return;
       const data = (await res.json()) as { orders?: Order[] };
-      if (Array.isArray(data.orders)) {
+      if (
+        Array.isArray(data.orders) &&
+        orderMutationSeqRef.current === seqAtStart
+      ) {
         saveStoredOrders(data.orders);
         setOrders(data.orders);
       }
@@ -576,16 +581,17 @@ export function StoreProvider({
 
   const placeOrder = useCallback(
     (input: CreateOrderInput) => {
+      orderMutationSeqRef.current += 1;
       const result = createStoredOrder(input);
       syncFromStorage();
-      // Persist order to server/GitHub so it shows up in Admin Panel on all devices
+      // Persist order in the background with zero UI delay
       void fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(result.order),
         keepalive: true,
       }).catch(() => {
-        // non-blocking; local order and Gmail receipt still proceed
+        // non-blocking; local order and receipt still proceed
       });
       return result;
     },
@@ -594,6 +600,7 @@ export function StoreProvider({
 
   const setOrderStatus = useCallback(
     (orderId: string, status: OrderStatus, note?: string) => {
+      const seq = ++orderMutationSeqRef.current;
       const updated = updateStoredOrderStatus(orderId, status, note);
       syncFromStorage();
       const autoAddToStorefront = Boolean(getSettings().autoAddCompletedOrders);
@@ -609,7 +616,7 @@ export function StoreProvider({
         }),
       })
         .then(async (res) => {
-          if (!res.ok) return;
+          if (!res.ok || orderMutationSeqRef.current !== seq) return;
           const data = (await res.json().catch(() => null)) as {
             orders?: Order[];
             storefrontLatestOrders?: StorefrontOrderItem[];
@@ -657,6 +664,7 @@ export function StoreProvider({
 
   const removeOrder = useCallback(
     (orderId: string) => {
+      const seq = ++orderMutationSeqRef.current;
       deleteStoredOrder(orderId);
       syncFromStorage();
       void fetch("/api/orders", {
@@ -666,7 +674,7 @@ export function StoreProvider({
         body: JSON.stringify({ id: orderId }),
       })
         .then(async (res) => {
-          if (!res.ok) return;
+          if (!res.ok || orderMutationSeqRef.current !== seq) return;
           const data = (await res.json().catch(() => null)) as {
             orders?: Order[];
           } | null;
