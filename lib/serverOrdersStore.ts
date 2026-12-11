@@ -1,10 +1,12 @@
 import fs from "fs/promises";
+import os from "os";
 import path from "path";
 import type { Order, OrderStatus } from "./types";
 
 const ORDERS_LOCAL_PATH = path.join(process.cwd(), "config", "orders.json");
+const ORDERS_TMP_CACHE_PATH = path.join(os.tmpdir(), "km-topup-orders-cache.json");
 const MAX_STORED_ORDERS = 300;
-const HOT_CACHE_TTL_MS = 5_000;
+const HOT_CACHE_TTL_MS = 15_000;
 const REQUEST_TIMEOUT_MS = 12_000;
 
 const VALID_STATUSES = new Set<OrderStatus>([
@@ -79,27 +81,39 @@ export function sanitizeOrderForStorage(order: Order): Order {
 
 async function readLocalOrdersFallback(): Promise<Order[]> {
   try {
+    const raw = await fs.readFile(ORDERS_TMP_CACHE_PATH, "utf8");
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return (parsed as Order[]).map(sanitizeOrderForStorage);
+    }
+  } catch {
+    // tmp cache not written yet; fall back to bundled local seed
+  }
+  try {
     const raw = await fs.readFile(ORDERS_LOCAL_PATH, "utf8");
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? (parsed as Order[]).map(sanitizeOrderForStorage)
-      : [];
+    if (Array.isArray(parsed)) {
+      return (parsed as Order[]).map(sanitizeOrderForStorage);
+    }
   } catch {
-    return [];
+    // no local seed available
   }
+  return [];
 }
 
 async function writeLocalOrdersFallback(orders: Order[]): Promise<void> {
-  try {
-    await fs.mkdir(path.dirname(ORDERS_LOCAL_PATH), { recursive: true });
-    await fs.writeFile(
-      ORDERS_LOCAL_PATH,
-      `${JSON.stringify(orders.slice(0, MAX_STORED_ORDERS), null, 2)}\n`,
-      "utf8"
-    );
-  } catch {
-    // read-only serverless fs
-  }
+  const serialized = `${JSON.stringify(orders.slice(0, MAX_STORED_ORDERS), null, 2)}\n`;
+  await Promise.all([
+    fs.writeFile(ORDERS_TMP_CACHE_PATH, serialized, "utf8").catch(() => {
+      // ignore tmp write failure
+    }),
+    fs
+      .mkdir(path.dirname(ORDERS_LOCAL_PATH), { recursive: true })
+      .then(() => fs.writeFile(ORDERS_LOCAL_PATH, serialized, "utf8"))
+      .catch(() => {
+        // read-only serverless fs
+      }),
+  ]);
 }
 
 async function fetchJsonWithTimeout<T>(
@@ -148,8 +162,17 @@ export async function readAllServerOrders(options?: {
         .filter((o) => o && typeof o.id === "string" && o.id.trim().length > 0)
         .map(sanitizeOrderForStorage)
         .slice(0, MAX_STORED_ORDERS);
-      hotCache = { orders: normalized, fetchedAt: Date.now() };
-      return normalized;
+      if (normalized.length > 0) {
+        hotCache = { orders: normalized, fetchedAt: Date.now() };
+        void writeLocalOrdersFallback(normalized);
+        return normalized;
+      }
+      // If remote returned empty, check whether a warm local cache/seed exists so UI isn't blank
+      const fallback = hotCache?.orders?.length
+        ? hotCache.orders
+        : await readLocalOrdersFallback();
+      hotCache = { orders: fallback, fetchedAt: Date.now() };
+      return fallback;
     }
   }
 
