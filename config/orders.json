@@ -16,9 +16,9 @@
     "screenshotFileName": "1000237176.jpg",
     "gmailDeliveryStatus": "sending",
     "gmailRecipient": "kmtopup5@gmail.com",
-    "status": "rejected",
+    "status": "processing",
     "createdAt": "2026-12-11T03:58:28.949Z",
-    "updatedAt": "2026-12-11T03:59:30.050Z",
+    "updatedAt": "2026-12-11T03:59:42.466Z",
     "statusHistory": [
       {
         "status": "pending",
@@ -29,9 +29,14 @@
         "status": "rejected",
         "note": "Muji dai",
         "timestamp": "2026-12-11T03:59:30.050Z"
+      },
+      {
+        "status": "processing",
+        "note": "Payment verified and approved. Crediting top-up now.",
+        "timestamp": "2026-12-11T03:59:42.466Z"
       }
     ],
-    "statusNote": "Muji dai"
+    "statusNote": "Payment verified and approved. Crediting top-up now."
   },
   {
     "id": "KMT-261211-3775",
