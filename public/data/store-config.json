@@ -34,6 +34,13 @@
   "siteKillSwitch": false,
   "storefrontLatestOrders": [
     {
+      "id": "KMT-261215-3075",
+      "customerInitial": "S",
+      "packageName": "Weekly Lite Pass × 2",
+      "amountNpr": 120,
+      "timeLabel": "Just now"
+    },
+    {
       "id": "KMT-261215-1968",
       "customerInitial": "S",
       "packageName": "120 UC",
@@ -108,13 +115,6 @@
       "customerInitial": "S",
       "packageName": "Weekly Membership",
       "amountNpr": 195,
-      "timeLabel": "Just now"
-    },
-    {
-      "id": "KMT-261212-3978",
-      "customerInitial": "I",
-      "packageName": "Weekly Lite Pass × 2",
-      "amountNpr": 120,
       "timeLabel": "Just now"
     }
   ],
