@@ -94,7 +94,7 @@
     "name": "60 UC",
     "diamonds": 60,
     "category": "pubg-uc",
-    "priceNpr": 150,
+    "priceNpr": 155,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/60-uc-mxayhq5h.webp"
@@ -104,7 +104,7 @@
     "name": "120 UC",
     "diamonds": 1,
     "category": "pubg-uc",
-    "priceNpr": 300,
+    "priceNpr": 310,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/120-uc-mxayhq5h.webp"
@@ -174,7 +174,7 @@
     "name": "MLBB Weekly Pass",
     "diamonds": 220,
     "category": "mobile-legends",
-    "priceNpr": 260,
+    "priceNpr": 270,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/mlbb-weekly-pass-mx9j9mzr.webp"
