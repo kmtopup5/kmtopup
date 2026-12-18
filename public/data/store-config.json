@@ -34,6 +34,13 @@
   "siteKillSwitch": false,
   "storefrontLatestOrders": [
     {
+      "id": "KMT-261218-9853",
+      "customerInitial": "N",
+      "packageName": "Netflix 1 Month Share account",
+      "amountNpr": 450,
+      "timeLabel": "Just now"
+    },
+    {
       "id": "KMT-261218-6510",
       "customerInitial": "M",
       "packageName": "Weekly Membership",
@@ -108,13 +115,6 @@
       "customerInitial": "S",
       "packageName": "MLBB Weekly Pass",
       "amountNpr": 260,
-      "timeLabel": "Just now"
-    },
-    {
-      "id": "KMT-261217-7213",
-      "customerInitial": "B",
-      "packageName": "Weekly Membership × 2",
-      "amountNpr": 390,
       "timeLabel": "Just now"
     }
   ],
