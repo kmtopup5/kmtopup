@@ -186,7 +186,7 @@
     "category": "subscriptions",
     "priceNpr": 450,
     "deliveryTime": "10–20 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/netflix-1-month-mx9iwavb.webp"
   },
   {
