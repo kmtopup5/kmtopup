@@ -34,6 +34,13 @@
   "siteKillSwitch": false,
   "storefrontLatestOrders": [
     {
+      "id": "KMT-261219-6154",
+      "customerInitial": "A",
+      "packageName": "2530 💎",
+      "amountNpr": 2030,
+      "timeLabel": "Just now"
+    },
+    {
       "id": "KMT-261219-4716",
       "customerInitial": "R",
       "packageName": "25💎",
@@ -108,13 +115,6 @@
       "customerInitial": "M",
       "packageName": "25💎",
       "amountNpr": 30,
-      "timeLabel": "Just now"
-    },
-    {
-      "id": "KMT-261218-9853",
-      "customerInitial": "N",
-      "packageName": "Netflix 1 Month Share account",
-      "amountNpr": 450,
       "timeLabel": "Just now"
     }
   ],
