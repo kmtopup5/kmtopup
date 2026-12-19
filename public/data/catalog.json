@@ -96,7 +96,7 @@
     "category": "pubg-uc",
     "priceNpr": 155,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/60-uc-mxayhq5h.webp"
   },
   {
@@ -106,7 +106,7 @@
     "category": "pubg-uc",
     "priceNpr": 310,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/120-uc-mxayhq5h.webp"
   },
   {
@@ -116,7 +116,7 @@
     "category": "pubg-uc",
     "priceNpr": 500,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/180-uc-mxayhq5h.webp"
   },
   {
@@ -176,7 +176,7 @@
     "category": "mobile-legends",
     "priceNpr": 270,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/mlbb-weekly-pass-mx9j9mzr.webp"
   },
   {
@@ -196,7 +196,7 @@
     "category": "subscriptions",
     "priceNpr": 350,
     "deliveryTime": "10–20 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/spotify-premium-1m-mx9iwavb.webp"
   },
   {
@@ -206,7 +206,7 @@
     "category": "subscriptions",
     "priceNpr": 290,
     "deliveryTime": "10–20 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/youtube-premium-1m-mx9iwavb.webp"
   },
   {
@@ -216,7 +216,7 @@
     "category": "subscriptions",
     "priceNpr": 199,
     "deliveryTime": "10–15 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/canva-pro-1-month-mx9iwavb.webp"
   },
   {
@@ -226,7 +226,7 @@
     "category": "subscriptions",
     "priceNpr": 350,
     "deliveryTime": "10–20 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/gemini-ai-pro-1m-mx9iwavc.webp"
   },
   {
@@ -236,7 +236,7 @@
     "category": "other-games",
     "priceNpr": 690,
     "deliveryTime": "5–15 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/genshin-welkin-moon-mx9j9mzr.webp"
   },
   {
@@ -246,7 +246,7 @@
     "category": "valorant",
     "priceNpr": 740,
     "deliveryTime": "5–15 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/valorant-475-vp-mx9j9mzr.webp"
   },
   {
@@ -276,7 +276,7 @@
     "category": "mobile-legends",
     "priceNpr": 680,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/km-mx9j9mzr.webp"
   },
   {
@@ -376,7 +376,7 @@
     "category": "mobile-legends",
     "priceNpr": 140,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/weekly-elite-pack-mxazwx7l.webp"
   }
 ]
