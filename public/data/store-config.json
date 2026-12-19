@@ -34,6 +34,13 @@
   "siteKillSwitch": false,
   "storefrontLatestOrders": [
     {
+      "id": "KMT-261219-2975",
+      "customerInitial": "T",
+      "packageName": "115 💎",
+      "amountNpr": 99,
+      "timeLabel": "Just now"
+    },
+    {
       "id": "KMT-261219-3791",
       "customerInitial": "P",
       "packageName": "MLBB Weekly Pass",
@@ -108,13 +115,6 @@
       "customerInitial": "M",
       "packageName": "25💎",
       "amountNpr": 30,
-      "timeLabel": "Just now"
-    },
-    {
-      "id": "KMT-261218-6666",
-      "customerInitial": "M",
-      "packageName": "115 💎",
-      "amountNpr": 99,
       "timeLabel": "Just now"
     }
   ],
