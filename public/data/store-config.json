@@ -34,6 +34,13 @@
   "siteKillSwitch": false,
   "storefrontLatestOrders": [
     {
+      "id": "KMT-261219-1603",
+      "customerInitial": "R",
+      "packageName": "115 💎",
+      "amountNpr": 99,
+      "timeLabel": "Just now"
+    },
+    {
       "id": "KMT-261219-4962",
       "customerInitial": "S",
       "packageName": "Weekly Membership",
@@ -108,13 +115,6 @@
       "customerInitial": "C",
       "packageName": "115 💎",
       "amountNpr": 99,
-      "timeLabel": "Just now"
-    },
-    {
-      "id": "KMT-261219-6154",
-      "customerInitial": "A",
-      "packageName": "2530 💎",
-      "amountNpr": 2030,
       "timeLabel": "Just now"
     }
   ],
