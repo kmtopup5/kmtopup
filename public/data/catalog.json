@@ -136,7 +136,7 @@
     "category": "mobile-legends",
     "priceNpr": 415,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/86-diamonds-mxazjb91.webp"
   },
   {
@@ -146,7 +146,7 @@
     "category": "mobile-legends",
     "priceNpr": 660,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/172-diamonds-mx9j9mzq.webp"
   },
   {
@@ -156,7 +156,7 @@
     "category": "mobile-legends",
     "priceNpr": 1350,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/257-diamonds-mx9j9mzq.webp"
   },
   {
@@ -166,7 +166,7 @@
     "category": "mobile-legends",
     "priceNpr": 1650,
     "deliveryTime": "5–15 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/706-diamonds-mx9j9mzq.webp"
   },
   {
