@@ -24,7 +24,7 @@
     "name": " 115 💎 ",
     "diamonds": 100,
     "category": "free-fire-diamonds",
-    "priceNpr": 100,
+    "priceNpr": 99,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/115-mxaxrblr.webp"
@@ -64,7 +64,7 @@
     "name": "Weekly Membership",
     "diamonds": 450,
     "category": "passes-memberships",
-    "priceNpr": 200,
+    "priceNpr": 195,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/weekly-membership-mx8xhizk.webp"
@@ -74,7 +74,7 @@
     "name": "Monthly Membership",
     "diamonds": 2600,
     "category": "passes-memberships",
-    "priceNpr": 1000,
+    "priceNpr": 980,
     "deliveryTime": "5–15 mins",
     "inStock": true,
     "image": "/images/products/monthly-membership-mx8xhizk.webp"
@@ -284,7 +284,7 @@
     "name": "2530 💎 ",
     "diamonds": 2180,
     "category": "free-fire-diamonds",
-    "priceNpr": 2050,
+    "priceNpr": 2030,
     "deliveryTime": "5–15 mins",
     "inStock": true,
     "image": "/images/products/2530-diamonds-mx8xhizk.webp"
@@ -294,7 +294,7 @@
     "name": "5060 💎 ",
     "diamonds": 5600,
     "category": "free-fire-diamonds",
-    "priceNpr": 4050,
+    "priceNpr": 4000,
     "deliveryTime": "5–15 mins",
     "inStock": true,
     "image": "/images/products/5060-diamonds-mx8xhizk.webp"
@@ -304,7 +304,7 @@
     "name": "Monthly Pass",
     "diamonds": 0,
     "category": "free-fire-diamonds",
-    "priceNpr": 1000,
+    "priceNpr": 980,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/monthly-pass-mx9i0g30.webp"
@@ -314,7 +314,7 @@
     "name": "Weekly Pass",
     "diamonds": 0,
     "category": "free-fire-diamonds",
-    "priceNpr": 200,
+    "priceNpr": 195,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/weekly-pass-mx9i0g30.webp"
@@ -336,7 +336,7 @@
     "category": "unipin-gift-card",
     "priceNpr": 2370,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/2000-bdt-mx9k0iis.webp"
   },
   {
