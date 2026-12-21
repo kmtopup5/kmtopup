@@ -96,7 +96,7 @@
     "category": "pubg-uc",
     "priceNpr": 155,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/60-uc-mxayhq5h.webp"
   },
   {
@@ -106,7 +106,7 @@
     "category": "pubg-uc",
     "priceNpr": 310,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/120-uc-mxayhq5h.webp"
   },
   {
@@ -116,7 +116,7 @@
     "category": "pubg-uc",
     "priceNpr": 500,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/180-uc-mxayhq5h.webp"
   },
   {
@@ -126,7 +126,7 @@
     "category": "pubg-uc",
     "priceNpr": 770,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/325-uc-mx9im7tp.webp"
   },
   {
@@ -346,7 +346,7 @@
     "category": "pubg-uc",
     "priceNpr": 1500,
     "deliveryTime": "5–15 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/660-uc-mx9im7tp.webp"
   },
   {
@@ -356,7 +356,7 @@
     "category": "pubg-uc",
     "priceNpr": 3800,
     "deliveryTime": "5–15 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/1800-uc-mx9im7tp.webp"
   },
   {
@@ -366,7 +366,7 @@
     "category": "pubg-uc",
     "priceNpr": 7700,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/3850-uc-mxayhq5h.webp"
   },
   {
