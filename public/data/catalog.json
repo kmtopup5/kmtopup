@@ -14,7 +14,7 @@
     "name": "50 💎",
     "diamonds": 50,
     "category": "free-fire-diamonds",
-    "priceNpr": 65,
+    "priceNpr": 62,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/50-mxaxrblr.webp"
@@ -24,7 +24,7 @@
     "name": " 115 💎 ",
     "diamonds": 100,
     "category": "free-fire-diamonds",
-    "priceNpr": 105,
+    "priceNpr": 103,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/115-mxaxrblr.webp"
@@ -34,7 +34,7 @@
     "name": "240  💎 ",
     "diamonds": 310,
     "category": "free-fire-diamonds",
-    "priceNpr": 220,
+    "priceNpr": 206,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/240-mxaxrblr.webp"
@@ -44,7 +44,7 @@
     "name": "610  💎  ",
     "diamonds": 520,
     "category": "free-fire-diamonds",
-    "priceNpr": 530,
+    "priceNpr": 520,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/610-mxaxrblr.webp"
@@ -54,7 +54,7 @@
     "name": "1240 💎 ",
     "diamonds": 1060,
     "category": "free-fire-diamonds",
-    "priceNpr": 1040,
+    "priceNpr": 1020,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/1240-mxaxrblr.webp"
@@ -64,7 +64,7 @@
     "name": "Weekly Membership",
     "diamonds": 450,
     "category": "passes-memberships",
-    "priceNpr": 205,
+    "priceNpr": 202,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/weekly-membership-mx8xhizk.webp"
@@ -74,7 +74,7 @@
     "name": "Monthly Membership",
     "diamonds": 2600,
     "category": "passes-memberships",
-    "priceNpr": 1000,
+    "priceNpr": 999,
     "deliveryTime": "5–15 mins",
     "inStock": true,
     "image": "/images/products/monthly-membership-mx8xhizk.webp"
@@ -86,7 +86,7 @@
     "category": "passes-memberships",
     "priceNpr": 540,
     "deliveryTime": "5–10 mins",
-    "inStock": true,
+    "inStock": false,
     "image": "/images/products/level-up-pass-mx9ip9fz.webp"
   },
   {
