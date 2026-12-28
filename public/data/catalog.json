@@ -64,7 +64,7 @@
     "name": "Weekly Membership",
     "diamonds": 450,
     "category": "passes-memberships",
-    "priceNpr": 205,
+    "priceNpr": 220,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/weekly-membership-mx8xhizk.webp"
@@ -74,7 +74,7 @@
     "name": "Monthly Membership",
     "diamonds": 2600,
     "category": "passes-memberships",
-    "priceNpr": 1000,
+    "priceNpr": 1020,
     "deliveryTime": "5–15 mins",
     "inStock": true,
     "image": "/images/products/monthly-membership-mx8xhizk.webp"
@@ -84,7 +84,7 @@
     "name": "Level-Up Pass",
     "diamonds": 800,
     "category": "passes-memberships",
-    "priceNpr": 550,
+    "priceNpr": 580,
     "deliveryTime": "5–10 mins",
     "inStock": false,
     "image": "/images/products/level-up-pass-mx9ip9fz.webp"
