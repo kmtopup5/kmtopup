@@ -4,7 +4,7 @@
     "name": "25💎",
     "diamonds": 25,
     "category": "free-fire-diamonds",
-    "priceNpr": 30,
+    "priceNpr": 35,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/25-mxaxrblr.webp"
@@ -14,7 +14,7 @@
     "name": "50 💎",
     "diamonds": 50,
     "category": "free-fire-diamonds",
-    "priceNpr": 62,
+    "priceNpr": 70,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/50-mxaxrblr.webp"
@@ -24,7 +24,7 @@
     "name": " 115 💎 ",
     "diamonds": 100,
     "category": "free-fire-diamonds",
-    "priceNpr": 105,
+    "priceNpr": 120,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/115-mxaxrblr.webp"
@@ -34,7 +34,7 @@
     "name": "240  💎 ",
     "diamonds": 310,
     "category": "free-fire-diamonds",
-    "priceNpr": 210,
+    "priceNpr": 230,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/240-mxaxrblr.webp"
@@ -44,7 +44,7 @@
     "name": "610  💎  ",
     "diamonds": 520,
     "category": "free-fire-diamonds",
-    "priceNpr": 530,
+    "priceNpr": 550,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/610-mxaxrblr.webp"
@@ -54,7 +54,7 @@
     "name": "1240 💎 ",
     "diamonds": 1060,
     "category": "free-fire-diamonds",
-    "priceNpr": 1050,
+    "priceNpr": 1060,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/1240-mxaxrblr.webp"
@@ -284,7 +284,7 @@
     "name": "2530 💎 ",
     "diamonds": 2180,
     "category": "free-fire-diamonds",
-    "priceNpr": 2060,
+    "priceNpr": 2080,
     "deliveryTime": "5–15 mins",
     "inStock": true,
     "image": "/images/products/2530-diamonds-mx8xhizk.webp"
@@ -294,7 +294,7 @@
     "name": "5060 💎 ",
     "diamonds": 5600,
     "category": "free-fire-diamonds",
-    "priceNpr": 4100,
+    "priceNpr": 4160,
     "deliveryTime": "5–15 mins",
     "inStock": true,
     "image": "/images/products/5060-diamonds-mx8xhizk.webp"
@@ -304,7 +304,7 @@
     "name": "Monthly Pass",
     "diamonds": 0,
     "category": "free-fire-diamonds",
-    "priceNpr": 1000,
+    "priceNpr": 1020,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/monthly-pass-mx9i0g30.webp"
@@ -314,7 +314,7 @@
     "name": "Weekly Pass",
     "diamonds": 0,
     "category": "free-fire-diamonds",
-    "priceNpr": 205,
+    "priceNpr": 220,
     "deliveryTime": "5–10 mins",
     "inStock": true,
     "image": "/images/products/weekly-pass-mx9i0g30.webp"
@@ -324,7 +324,7 @@
     "name": "Weekly Lite Pass",
     "diamonds": 0,
     "category": "free-fire-diamonds",
-    "priceNpr": 60,
+    "priceNpr": 70,
     "deliveryTime": "5–10 mins",
     "inStock": false,
     "image": "/images/products/weekly-lite-pass-mx9i0g30.webp"
