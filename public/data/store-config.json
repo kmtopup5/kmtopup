@@ -34,66 +34,10 @@
   "siteKillSwitch": false,
   "storefrontLatestOrders": [
     {
-      "id": "KMT-261225-2607",
-      "customerInitial": "Z",
-      "packageName": "Weekly Pass",
-      "amountNpr": 205,
-      "timeLabel": "Completed"
-    },
-    {
-      "id": "KMT-261225-1463",
-      "customerInitial": "R",
-      "packageName": "115 💎",
-      "amountNpr": 103,
-      "timeLabel": "Completed"
-    },
-    {
-      "id": "KMT-261225-8048",
-      "customerInitial": "S",
-      "packageName": "Weekly Membership",
-      "amountNpr": 202,
-      "timeLabel": "Completed"
-    },
-    {
-      "id": "KMT-261225-9302",
-      "customerInitial": "Z",
-      "packageName": "Weekly Pass",
-      "amountNpr": 205,
-      "timeLabel": "Completed"
-    },
-    {
-      "id": "KMT-261225-1024",
-      "customerInitial": "S",
-      "packageName": "25💎",
-      "amountNpr": 30,
-      "timeLabel": "Completed"
-    },
-    {
-      "id": "KMT-261227-5092",
-      "customerInitial": "A",
-      "packageName": "Weekly Membership",
-      "amountNpr": 205,
-      "timeLabel": "Just now"
-    },
-    {
-      "id": "KMT-261227-1088",
-      "customerInitial": "A",
-      "packageName": "Weekly Pass",
-      "amountNpr": 205,
-      "timeLabel": "Just now"
-    },
-    {
       "id": "KMT-261226-4844",
       "customerInitial": "S",
       "packageName": "115 💎",
       "amountNpr": 103,
-      "timeLabel": "Just now"
-    },
-    {
-      "id": "KMT-261226-3777",
-      "customerInitial": "B",
-      "packageName": "Monthly Membership × 2",
-      "amountNpr": 1998,
       "timeLabel": "Just now"
     },
     {
@@ -139,17 +83,17 @@
       "timeLabel": "Just now"
     },
     {
-      "id": "KMT-261225-7580",
-      "customerInitial": "N",
-      "packageName": "610  💎",
-      "amountNpr": 520,
-      "timeLabel": "Just now"
-    },
-    {
       "id": "KMT-261225-5697",
       "customerInitial": "K",
       "packageName": "Monthly Membership",
       "amountNpr": 999,
+      "timeLabel": "Just now"
+    },
+    {
+      "id": "KMT-261225-7580",
+      "customerInitial": "N",
+      "packageName": "610  💎",
+      "amountNpr": 520,
       "timeLabel": "Just now"
     }
   ],
