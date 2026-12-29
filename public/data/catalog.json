@@ -94,9 +94,9 @@
     "name": "60 UC",
     "diamonds": 60,
     "category": "pubg-uc",
-    "priceNpr": 155,
+    "priceNpr": 159,
     "deliveryTime": "5–10 mins",
-    "inStock": false,
+    "inStock": true,
     "image": "/images/products/60-uc-mxayhq5h.webp"
   },
   {
@@ -104,9 +104,9 @@
     "name": "120 UC",
     "diamonds": 1,
     "category": "pubg-uc",
-    "priceNpr": 310,
+    "priceNpr": 319,
     "deliveryTime": "5–10 mins",
-    "inStock": false,
+    "inStock": true,
     "image": "/images/products/120-uc-mxayhq5h.webp"
   },
   {
@@ -114,9 +114,9 @@
     "name": "180 UC",
     "diamonds": 1,
     "category": "pubg-uc",
-    "priceNpr": 500,
+    "priceNpr": 499,
     "deliveryTime": "5–10 mins",
-    "inStock": false,
+    "inStock": true,
     "image": "/images/products/180-uc-mxayhq5h.webp"
   },
   {
@@ -124,9 +124,9 @@
     "name": "325 UC",
     "diamonds": 325,
     "category": "pubg-uc",
-    "priceNpr": 770,
+    "priceNpr": 799,
     "deliveryTime": "5–10 mins",
-    "inStock": false,
+    "inStock": true,
     "image": "/images/products/325-uc-mx9im7tp.webp"
   },
   {
@@ -344,9 +344,9 @@
     "name": "660 UC",
     "diamonds": 660,
     "category": "pubg-uc",
-    "priceNpr": 1500,
+    "priceNpr": 1599,
     "deliveryTime": "5–15 mins",
-    "inStock": false,
+    "inStock": true,
     "image": "/images/products/660-uc-mx9im7tp.webp"
   },
   {
@@ -354,9 +354,9 @@
     "name": "1800 UC",
     "diamonds": 1800,
     "category": "pubg-uc",
-    "priceNpr": 3800,
+    "priceNpr": 3999,
     "deliveryTime": "5–15 mins",
-    "inStock": false,
+    "inStock": true,
     "image": "/images/products/1800-uc-mx9im7tp.webp"
   },
   {
