@@ -334,9 +334,9 @@
     "name": "2000 BDT",
     "diamonds": 2000,
     "category": "unipin-gift-card",
-    "priceNpr": 2370,
+    "priceNpr": 2399,
     "deliveryTime": "5–10 mins",
-    "inStock": false,
+    "inStock": true,
     "image": "/images/products/2000-bdt-mx9k0iis.webp"
   },
   {
