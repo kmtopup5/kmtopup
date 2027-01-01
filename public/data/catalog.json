@@ -324,9 +324,9 @@
     "name": "Weekly Lite Pass",
     "diamonds": 0,
     "category": "free-fire-diamonds",
-    "priceNpr": 70,
+    "priceNpr": 60,
     "deliveryTime": "5–10 mins",
-    "inStock": false,
+    "inStock": true,
     "image": "/images/products/weekly-lite-pass-mx9i0g30.webp"
   },
   {
